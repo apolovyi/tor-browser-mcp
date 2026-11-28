@@ -206,7 +206,7 @@ class _Handler(BaseHTTPRequestHandler):
 
         body = (
             b"<!doctype html><html><head>"
-            b"<meta charset=\"utf-8\">"
+            b'<meta charset="utf-8">'
             b"<title>tor-browser-mcp helper host</title>"
             b"</head><body></body></html>"
         )

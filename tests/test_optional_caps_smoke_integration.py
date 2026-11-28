@@ -117,9 +117,7 @@ def test_vision_primitives_live(drv: TorBrowserDriver) -> None:
 
     drv.browser_mouse_click_xy(x=100, y=70)
 
-    clicked = drv.webdriver.execute_script(
-        "return document.getElementById('btn').dataset.clicked;"
-    )
+    clicked = drv.webdriver.execute_script("return document.getElementById('btn').dataset.clicked;")
     assert clicked == "1"
 
     drv.webdriver.execute_script("window.scrollTo(0, 0);")
@@ -192,9 +190,7 @@ def test_tor_routing_primitives_live(drv: TorBrowserDriver) -> None:
         exit_nodes_now = _conf_to_list(ctrl.get_conf("ExitNodes"))
         assert exit_nodes_now == ["{DE}"]
 
-        nick_result = drv.tor_set_exit_nodes(
-            nodes=["BogonRelayName"], strict=False
-        )
+        nick_result = drv.tor_set_exit_nodes(nodes=["BogonRelayName"], strict=False)
         assert nick_result["exit_nodes"] == ["BogonRelayName"]
 
         exit_nodes_now = _conf_to_list(ctrl.get_conf("ExitNodes"))
@@ -245,9 +241,7 @@ def test_unsafe_primitives_live(drv: TorBrowserDriver) -> None:
     nav = drv.browser_navigate(url="about:blank")
     assert nav["url"].startswith("about:")
 
-    py_result = drv.browser_run_python_unsafe(
-        code="print('hi'); answer = 42"
-    )
+    py_result = drv.browser_run_python_unsafe(code="print('hi'); answer = 42")
     assert py_result["stdout"] == "hi\n"
     assert py_result["globals"]["answer"] == "42"
     expected_scope = {
@@ -268,9 +262,7 @@ def test_unsafe_primitives_live(drv: TorBrowserDriver) -> None:
     assert isinstance(href, str)
     assert href.startswith("about:blank")
 
-    chrome_result = drv.browser_chrome_evaluate_unsafe(
-        script="return Services.appinfo.name;"
-    )
+    chrome_result = drv.browser_chrome_evaluate_unsafe(script="return Services.appinfo.name;")
     chrome_value = chrome_result["result"]
     assert isinstance(chrome_value, str) and chrome_value, (
         f"Services.appinfo.name returned an unexpected shape: {chrome_value!r}"
@@ -303,22 +295,16 @@ def test_pdf_primitives_live(drv: TorBrowserDriver) -> None:
     try:
         result = drv.browser_pdf_save()
     except Exception as exc:
-        pytest.skip(
-            f"WebDriver.print_page failed against this Tor Browser build: "
-            f"{exc!r}"
-        )
+        pytest.skip(f"WebDriver.print_page failed against this Tor Browser build: {exc!r}")
 
     written = Path(result["path"])
     assert written.is_file()
     assert result["bytes"] > 1024, (
-        f"PDF unexpectedly small ({result['bytes']} bytes); "
-        f"print_page may be returning a stub"
+        f"PDF unexpectedly small ({result['bytes']} bytes); print_page may be returning a stub"
     )
     with open(written, "rb") as fh:
         magic = fh.read(5)
-    assert magic == b"%PDF-", (
-        f"output at {written} does not start with %PDF- magic: {magic!r}"
-    )
+    assert magic == b"%PDF-", f"output at {written} does not start with %PDF- magic: {magic!r}"
 
 
 def test_http_over_tor_primitives_live(drv: TorBrowserDriver) -> None:

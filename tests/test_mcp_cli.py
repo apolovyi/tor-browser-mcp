@@ -19,16 +19,25 @@ def test_parser_accepts_full_flag_set(fake_tbb_layout: Path, out_dir: Path, tmp_
     extra.mkdir()
     ns = parse_args(
         [
-            "--tbb-root", str(fake_tbb_layout),
-            "--output-dir", str(out_dir),
-            "--allowed-root", str(extra),
-            "--caps", "vision,pdf",
-            "--socks-port", "12345",
-            "--control-port", "12346",
-            "--profile-mode", "ephemeral",
+            "--tbb-root",
+            str(fake_tbb_layout),
+            "--output-dir",
+            str(out_dir),
+            "--allowed-root",
+            str(extra),
+            "--caps",
+            "vision,pdf",
+            "--socks-port",
+            "12345",
+            "--control-port",
+            "12346",
+            "--profile-mode",
+            "ephemeral",
             "--headless",
-            "--log-level", "debug",
-            "--transport", "stdio",
+            "--log-level",
+            "debug",
+            "--transport",
+            "stdio",
         ]
     )
     assert ns.tbb_root == fake_tbb_layout
@@ -49,9 +58,7 @@ def test_tbb_root_from_env(
     assert config.tbb_root == fake_tbb_layout.resolve()
 
 
-def test_missing_tbb_root_errors(
-    monkeypatch: pytest.MonkeyPatch, out_dir: Path
-) -> None:
+def test_missing_tbb_root_errors(monkeypatch: pytest.MonkeyPatch, out_dir: Path) -> None:
     monkeypatch.delenv("TBB_ROOT", raising=False)
     ns = parse_args(["--output-dir", str(out_dir)])
     with pytest.raises(SystemExit) as info:
@@ -62,9 +69,12 @@ def test_missing_tbb_root_errors(
 def test_caps_combined_with_defaults(fake_tbb_layout: Path, out_dir: Path) -> None:
     ns = parse_args(
         [
-            "--tbb-root", str(fake_tbb_layout),
-            "--output-dir", str(out_dir),
-            "--caps", "vision,pdf",
+            "--tbb-root",
+            str(fake_tbb_layout),
+            "--output-dir",
+            str(out_dir),
+            "--caps",
+            "vision,pdf",
         ]
     )
     config, _ = config_from_args(ns)
@@ -75,9 +85,7 @@ def test_caps_combined_with_defaults(fake_tbb_layout: Path, out_dir: Path) -> No
 
 
 def test_unsafe_flag_adds_cap(fake_tbb_layout: Path, out_dir: Path) -> None:
-    ns = parse_args(
-        ["--tbb-root", str(fake_tbb_layout), "--output-dir", str(out_dir), "--unsafe"]
-    )
+    ns = parse_args(["--tbb-root", str(fake_tbb_layout), "--output-dir", str(out_dir), "--unsafe"])
     config, _ = config_from_args(ns)
     assert "unsafe" in config.enabled_caps
 
@@ -85,9 +93,12 @@ def test_unsafe_flag_adds_cap(fake_tbb_layout: Path, out_dir: Path) -> None:
 def test_unknown_cap_errors(fake_tbb_layout: Path, out_dir: Path) -> None:
     ns = parse_args(
         [
-            "--tbb-root", str(fake_tbb_layout),
-            "--output-dir", str(out_dir),
-            "--caps", "nope",
+            "--tbb-root",
+            str(fake_tbb_layout),
+            "--output-dir",
+            str(out_dir),
+            "--caps",
+            "nope",
         ]
     )
     with pytest.raises(SystemExit) as info:
@@ -98,9 +109,12 @@ def test_unknown_cap_errors(fake_tbb_layout: Path, out_dir: Path) -> None:
 def test_default_cap_not_acceptable_in_caps(fake_tbb_layout: Path, out_dir: Path) -> None:
     ns = parse_args(
         [
-            "--tbb-root", str(fake_tbb_layout),
-            "--output-dir", str(out_dir),
-            "--caps", "core",
+            "--tbb-root",
+            str(fake_tbb_layout),
+            "--output-dir",
+            str(out_dir),
+            "--caps",
+            "core",
         ]
     )
     with pytest.raises(SystemExit) as info:
@@ -111,9 +125,12 @@ def test_default_cap_not_acceptable_in_caps(fake_tbb_layout: Path, out_dir: Path
 def test_persistent_requires_profile_path(fake_tbb_layout: Path, out_dir: Path) -> None:
     ns = parse_args(
         [
-            "--tbb-root", str(fake_tbb_layout),
-            "--output-dir", str(out_dir),
-            "--profile-mode", "persistent",
+            "--tbb-root",
+            str(fake_tbb_layout),
+            "--output-dir",
+            str(out_dir),
+            "--profile-mode",
+            "persistent",
         ]
     )
     with pytest.raises(SystemExit) as info:
@@ -121,19 +138,21 @@ def test_persistent_requires_profile_path(fake_tbb_layout: Path, out_dir: Path) 
     assert info.value.code == 2
 
 
-def test_allowed_root_repeats(
-    fake_tbb_layout: Path, out_dir: Path, tmp_path: Path
-) -> None:
+def test_allowed_root_repeats(fake_tbb_layout: Path, out_dir: Path, tmp_path: Path) -> None:
     one = tmp_path / "one"
     two = tmp_path / "two"
     one.mkdir()
     two.mkdir()
     ns = parse_args(
         [
-            "--tbb-root", str(fake_tbb_layout),
-            "--output-dir", str(out_dir),
-            "--allowed-root", str(one),
-            "--allowed-root", str(two),
+            "--tbb-root",
+            str(fake_tbb_layout),
+            "--output-dir",
+            str(out_dir),
+            "--allowed-root",
+            str(one),
+            "--allowed-root",
+            str(two),
         ]
     )
     config, _ = config_from_args(ns)
@@ -142,13 +161,13 @@ def test_allowed_root_repeats(
     assert two.resolve() in roots
 
 
-def test_allow_unrestricted_file_access_sets_flag(
-    fake_tbb_layout: Path, out_dir: Path
-) -> None:
+def test_allow_unrestricted_file_access_sets_flag(fake_tbb_layout: Path, out_dir: Path) -> None:
     ns = parse_args(
         [
-            "--tbb-root", str(fake_tbb_layout),
-            "--output-dir", str(out_dir),
+            "--tbb-root",
+            str(fake_tbb_layout),
+            "--output-dir",
+            str(out_dir),
             "--allow-unrestricted-file-access",
         ]
     )
@@ -169,9 +188,12 @@ def test_tool_module_collected(fake_tbb_layout: Path, out_dir: Path, tmp_path: P
     mod.write_text("def register(ctx):\n    pass\n", encoding="utf-8")
     ns = parse_args(
         [
-            "--tbb-root", str(fake_tbb_layout),
-            "--output-dir", str(out_dir),
-            "--tool-module", str(mod),
+            "--tbb-root",
+            str(fake_tbb_layout),
+            "--output-dir",
+            str(out_dir),
+            "--tool-module",
+            str(mod),
         ]
     )
     _, options = config_from_args(ns)

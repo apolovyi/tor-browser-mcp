@@ -124,32 +124,23 @@ class DriverConfig:
             )
 
         if self.profile_mode == "persistent" and self.profile_path is None:
-            raise DriverConfigError(
-                "profile_mode='persistent' requires profile_path"
-            )
+            raise DriverConfigError("profile_mode='persistent' requires profile_path")
         if self.profile_mode not in ("ephemeral", "persistent"):
             raise DriverConfigError(
-                f"profile_mode must be 'ephemeral' or 'persistent', got "
-                f"{self.profile_mode!r}"
+                f"profile_mode must be 'ephemeral' or 'persistent', got {self.profile_mode!r}"
             )
 
         if self.socks_port == self.control_port:
-            raise DriverConfigError(
-                "socks_port and control_port must differ"
-            )
+            raise DriverConfigError("socks_port and control_port must differ")
         for port_name in ("socks_port", "control_port"):
             value = getattr(self, port_name)
             if not (1 <= value <= 65535):
-                raise DriverConfigError(
-                    f"{port_name} {value} is outside the valid port range"
-                )
+                raise DriverConfigError(f"{port_name} {value} is outside the valid port range")
 
         if self.helper_bridge_port is not None:
             hbp = self.helper_bridge_port
             if not (1 <= hbp <= 65535):
-                raise DriverConfigError(
-                    f"helper_bridge_port {hbp} is outside the valid port range"
-                )
+                raise DriverConfigError(f"helper_bridge_port {hbp} is outside the valid port range")
             if hbp == self.socks_port or hbp == self.control_port:
                 raise DriverConfigError(
                     "helper_bridge_port must differ from socks_port and control_port"
@@ -157,27 +148,16 @@ class DriverConfig:
 
         ip = self.intercept_port
         if not (1 <= ip <= 65535):
-            raise DriverConfigError(
-                f"intercept_port {ip} is outside the valid port range"
-            )
+            raise DriverConfigError(f"intercept_port {ip} is outside the valid port range")
         if ip == self.socks_port or ip == self.control_port:
-            raise DriverConfigError(
-                "intercept_port must differ from socks_port and control_port"
-            )
-        if (
-            self.helper_bridge_port is not None
-            and ip == self.helper_bridge_port
-        ):
-            raise DriverConfigError(
-                "intercept_port must differ from helper_bridge_port"
-            )
+            raise DriverConfigError("intercept_port must differ from socks_port and control_port")
+        if self.helper_bridge_port is not None and ip == self.helper_bridge_port:
+            raise DriverConfigError("intercept_port must differ from helper_bridge_port")
 
         if self.geckodriver_path is not None:
             gp = Path(self.geckodriver_path).expanduser().resolve(strict=False)
             if not gp.is_file():
-                raise DriverConfigError(
-                    f"geckodriver_path {gp!s} does not exist"
-                )
+                raise DriverConfigError(f"geckodriver_path {gp!s} does not exist")
             object.__setattr__(self, "geckodriver_path", gp)
 
     @property

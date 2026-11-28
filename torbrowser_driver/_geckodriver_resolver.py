@@ -82,8 +82,7 @@ the closest compatible build at the time the table was last refreshed.
 
 
 _GECKODRIVER_RELEASE_URL = (
-    "https://github.com/mozilla/geckodriver/releases/download/"
-    "v{version}/{archive}"
+    "https://github.com/mozilla/geckodriver/releases/download/v{version}/{archive}"
 )
 
 
@@ -113,25 +112,17 @@ def _detect_firefox_version(tbb_root: Path) -> str:
 
     app_ini = tbb_root / "Browser" / "application.ini"
     if not app_ini.is_file():
-        raise GeckodriverResolveError(
-            f"cannot detect Firefox version: {app_ini!s} does not exist"
-        )
+        raise GeckodriverResolveError(f"cannot detect Firefox version: {app_ini!s} does not exist")
     parser = configparser.ConfigParser(interpolation=None, strict=False)
     try:
         parser.read(app_ini, encoding="utf-8")
     except (OSError, configparser.Error) as exc:
-        raise GeckodriverResolveError(
-            f"cannot parse {app_ini!s}: {exc}"
-        ) from exc
+        raise GeckodriverResolveError(f"cannot parse {app_ini!s}: {exc}") from exc
     if not parser.has_option("App", "Version"):
-        raise GeckodriverResolveError(
-            f"{app_ini!s} has no [App] Version key"
-        )
+        raise GeckodriverResolveError(f"{app_ini!s} has no [App] Version key")
     value = parser.get("App", "Version").strip()
     if not value:
-        raise GeckodriverResolveError(
-            f"{app_ini!s} [App] Version is empty"
-        )
+        raise GeckodriverResolveError(f"{app_ini!s} [App] Version is empty")
     return value
 
 
@@ -277,9 +268,7 @@ def _extract_binary(
             with zf.open(match) as src, out_path.open("wb") as out:
                 shutil.copyfileobj(src, out)
     else:
-        raise GeckodriverResolveError(
-            f"unknown geckodriver archive kind {archive_kind!r}"
-        )
+        raise GeckodriverResolveError(f"unknown geckodriver archive kind {archive_kind!r}")
 
     if os.name == "posix":
         mode = out_path.stat().st_mode
@@ -336,9 +325,7 @@ def resolve_geckodriver(
     archive_path = archive_dir / archive_name
     _download_to(url, archive_path, opener)
     try:
-        binary_path = _extract_binary(
-            archive_path, archive_kind, binary_basename, archive_dir
-        )
+        binary_path = _extract_binary(archive_path, archive_kind, binary_basename, archive_dir)
     finally:
         archive_path.unlink(missing_ok=True)
     log.info(

@@ -146,9 +146,7 @@ def _flatten_headers(
     return out
 
 
-def _cookie_header_from_jar(
-    jar: dict[str, dict[str, str]], host: str
-) -> str | None:
+def _cookie_header_from_jar(jar: dict[str, dict[str, str]], host: str) -> str | None:
     """Render a ``Cookie`` header for ``host`` from the in-memory jar."""
 
     pairs = jar.get(host)
@@ -157,9 +155,7 @@ def _cookie_header_from_jar(
     return "; ".join(f"{name}={value}" for name, value in pairs.items())
 
 
-def _merge_browser_cookies(
-    jar: dict[str, dict[str, str]], cookies: list[dict[str, Any]]
-) -> None:
+def _merge_browser_cookies(jar: dict[str, dict[str, str]], cookies: list[dict[str, Any]]) -> None:
     """Pour ``webdriver.get_cookies()`` output into the in-memory jar."""
 
     for c in cookies:
@@ -195,8 +191,7 @@ class _HttpOverTorCapabilityMixin:
         upper = method.upper()
         if upper not in _ALLOWED_METHODS:
             raise ValueError(
-                f"unsupported HTTP method {method!r}; allowed: "
-                f"{sorted(_ALLOWED_METHODS)}"
+                f"unsupported HTTP method {method!r}; allowed: {sorted(_ALLOWED_METHODS)}"
             )
         return upper
 
@@ -345,8 +340,7 @@ class _HttpOverTorCapabilityMixin:
                     except Exception:
                         pass
                     raise ValueError(
-                        f"refusing redirect to non-http(s) scheme {scheme!r}: "
-                        f"{location!r}"
+                        f"refusing redirect to non-http(s) scheme {scheme!r}: {location!r}"
                     )
                 try:
                     response.release_conn()
@@ -356,15 +350,11 @@ class _HttpOverTorCapabilityMixin:
                 current_url = next_str
                 continue
 
-            result = self._serialise_response(
-                current_url, response, max_response_bytes
-            )
+            result = self._serialise_response(current_url, response, max_response_bytes)
             result["redirect_chain"] = redirect_chain
             return result
 
-        raise TorBrowserDriverError(
-            f"exceeded {_MAX_REDIRECTS} redirects starting from {url!r}"
-        )
+        raise TorBrowserDriverError(f"exceeded {_MAX_REDIRECTS} redirects starting from {url!r}")
 
     @capability("http-over-tor")
     def tor_http_request(
@@ -448,11 +438,7 @@ class _HttpOverTorCapabilityMixin:
             )
             data = payload.encode("utf-8") if isinstance(payload, str) else (payload or b"")
             path.write_bytes(data)
-            summary = {
-                k: v
-                for k, v in result.items()
-                if k not in ("body", "body_base64")
-            }
+            summary = {k: v for k, v in result.items() if k not in ("body", "body_base64")}
             summary.update({"path": str(path), "bytes": len(data)})
             return summary
         return result
@@ -508,9 +494,7 @@ class _HttpOverTorCapabilityMixin:
         results: list[dict[str, Any]] = []
         for entry in requests:
             if not isinstance(entry, dict):
-                raise ValueError(
-                    f"each requests entry must be a dict; got {type(entry).__name__}"
-                )
+                raise ValueError(f"each requests entry must be a dict; got {type(entry).__name__}")
             url = entry.get("url")
             if not isinstance(url, str) or not url:
                 raise ValueError("each requests entry must include a non-empty 'url'")
@@ -519,9 +503,7 @@ class _HttpOverTorCapabilityMixin:
             headers = entry.get("headers")
             body = entry.get("body")
             timeout = float(entry.get("timeout", 60.0))
-            max_response_bytes = int(
-                entry.get("max_response_bytes", _DEFAULT_MAX_RESPONSE_BYTES)
-            )
+            max_response_bytes = int(entry.get("max_response_bytes", _DEFAULT_MAX_RESPONSE_BYTES))
 
             caller_cookie: str | None = None
             if isinstance(headers, dict):

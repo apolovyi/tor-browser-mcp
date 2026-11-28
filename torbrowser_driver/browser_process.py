@@ -159,9 +159,7 @@ def _load_bearing_prefs(config: DriverConfig) -> dict[str, Any]:
         "network.proxy.socks_version": 5,
         "network.proxy.socks_remote_dns": True,
         "network.proxy.no_proxies_on": "",
-        "network.security.ports.banned.override": (
-            f"{config.socks_port},{config.control_port}"
-        ),
+        "network.security.ports.banned.override": (f"{config.socks_port},{config.control_port}"),
         "app.update.enabled": False,
         "browser.shell.checkDefaultBrowser": False,
         "browser.startup.homepage_override.mstone": "ignore",
@@ -235,9 +233,7 @@ def _build_profile(config: DriverConfig, session_dir: Path) -> FirefoxProfile:
         assert config.profile_path is not None  # enforced by DriverConfig
         profile_dir = Path(config.profile_path)
         if not profile_dir.is_dir():
-            raise BrowserLaunchError(
-                f"persistent profile_path {profile_dir!s} does not exist"
-            )
+            raise BrowserLaunchError(f"persistent profile_path {profile_dir!s} does not exist")
 
     profile = FirefoxProfile(str(profile_dir))
     prefs = _load_bearing_prefs(config)
@@ -385,9 +381,7 @@ def launch_browser(
     try:
         driver = webdriver.Firefox(service=service, options=options)
     except WebDriverException as exc:
-        raise BrowserLaunchError(
-            f"geckodriver/Tor Browser failed to start: {exc}"
-        ) from exc
+        raise BrowserLaunchError(f"geckodriver/Tor Browser failed to start: {exc}") from exc
 
     gecko_proc = getattr(service, "process", None)
     gecko_pid = getattr(gecko_proc, "pid", None)

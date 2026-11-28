@@ -12,9 +12,7 @@ from torbrowser_mcp.tool_module import ToolContext, load_tool_module
 
 
 @pytest.fixture
-def context(
-    tmp_path: Path, fake_tbb_layout: Path
-) -> tuple[ToolContext, list[tuple[str, object]]]:
+def context(tmp_path: Path, fake_tbb_layout: Path) -> tuple[ToolContext, list[tuple[str, object]]]:
     policy = PathPolicy.from_config(output_dir=tmp_path / "out", cwd=tmp_path)
     config = DriverConfig(tbb_root=fake_tbb_layout, path_policy=policy)
 
@@ -37,8 +35,7 @@ def test_register_adds_tool(tmp_path: Path, context) -> None:
     ctx, calls = context
     mod = tmp_path / "ext.py"
     mod.write_text(
-        "def register(ctx):\n"
-        "    ctx.add_tool('hello', lambda: {'ok': True}, 'say hello')\n",
+        "def register(ctx):\n    ctx.add_tool('hello', lambda: {'ok': True}, 'say hello')\n",
         encoding="utf-8",
     )
     added = load_tool_module(mod, ctx)

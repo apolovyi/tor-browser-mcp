@@ -204,11 +204,7 @@ class _ExtractCapabilityMixin:
         links = list(drv.execute_script(_LINKS_JS) or [])
         if url_filter is not None:
             needle = url_filter.lower()
-            links = [
-                link
-                for link in links
-                if needle in str(link.get("href") or "").lower()
-            ]
+            links = [link for link in links if needle in str(link.get("href") or "").lower()]
         total = len(links)
         links, truncated = _limit_items(links, limit)
         payload = {
@@ -291,9 +287,7 @@ class _ExtractCapabilityMixin:
         """
 
         drv = self._require_driver()
-        scripts = list(
-            drv.execute_script(_SCRIPTS_JS, bool(include_inline)) or []
-        )
+        scripts = list(drv.execute_script(_SCRIPTS_JS, bool(include_inline)) or [])
         total = len(scripts)
         scripts, truncated = _limit_items(scripts, limit)
         payload = {
@@ -392,9 +386,7 @@ class _ExtractCapabilityMixin:
         if regex:
             compiled = re.compile(pattern)
             for m in compiled.finditer(body):
-                matches.append(
-                    {"offset": m.start(), "snippet": _snippet(body, m.start(), m.end())}
-                )
+                matches.append({"offset": m.start(), "snippet": _snippet(body, m.start(), m.end())})
         else:
             start = 0
             needle_len = len(pattern)

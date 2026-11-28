@@ -77,18 +77,14 @@ class SocksHttpConnectAdapter:
     @property
     def actual_port(self) -> int:
         if self._actual_port is None:
-            raise ProxyInterceptError(
-                "SocksHttpConnectAdapter.actual_port read before serve()"
-            )
+            raise ProxyInterceptError("SocksHttpConnectAdapter.actual_port read before serve()")
         return self._actual_port
 
     async def serve(self) -> None:
         """Bind the listener and return once it is accepting connections."""
 
         if self._server is not None:
-            raise ProxyInterceptError(
-                "SocksHttpConnectAdapter.serve() called twice"
-            )
+            raise ProxyInterceptError("SocksHttpConnectAdapter.serve() called twice")
         server = await asyncio.start_server(
             self._handle_client,
             host=self._listen_host,
@@ -98,9 +94,7 @@ class SocksHttpConnectAdapter:
         if not sockets:
             server.close()
             await server.wait_closed()
-            raise ProxyInterceptError(
-                "SocksHttpConnectAdapter failed to bind any socket"
-            )
+            raise ProxyInterceptError("SocksHttpConnectAdapter failed to bind any socket")
         self._actual_port = sockets[0].getsockname()[1]
         self._server = server
 
@@ -174,9 +168,7 @@ class SocksHttpConnectAdapter:
             rdns=True,
         )
         try:
-            upstream_sock = await proxy.connect(
-                dest_host=dest_host, dest_port=dest_port
-            )
+            upstream_sock = await proxy.connect(dest_host=dest_host, dest_port=dest_port)
         except (ProxyConnectionError, ProxyError, ProxyTimeoutError, OSError):
             log.debug(
                 "SocksHttpConnectAdapter SOCKS dial failed for %s:%d",
@@ -216,9 +208,7 @@ class SocksHttpConnectAdapter:
             except Exception:
                 pass
 
-    async def _read_request_line(
-        self, reader: asyncio.StreamReader
-    ) -> str | None:
+    async def _read_request_line(self, reader: asyncio.StreamReader) -> str | None:
         try:
             line = await reader.readuntil(b"\r\n")
         except (asyncio.IncompleteReadError, asyncio.LimitOverrunError, ConnectionError):
@@ -269,10 +259,7 @@ class SocksHttpConnectAdapter:
         reason: str,
     ) -> None:
         payload = (
-            f"HTTP/1.1 {code} {reason}\r\n"
-            f"Content-Length: 0\r\n"
-            f"Connection: close\r\n"
-            f"\r\n"
+            f"HTTP/1.1 {code} {reason}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
         ).encode("ascii")
         try:
             writer.write(payload)

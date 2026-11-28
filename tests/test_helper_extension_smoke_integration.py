@@ -61,8 +61,7 @@ def drv(
         control_port=CONTROL_PORT,
         helper_bridge_port=BRIDGE_PORT,
         intercept_port=INTERCEPT_PORT,
-        enabled_caps=DEFAULT_CAPABILITIES
-        | {"helper-extension", "proxy-intercept"},
+        enabled_caps=DEFAULT_CAPABILITIES | {"helper-extension", "proxy-intercept"},
     )
 
     with TorBrowserDriver(config) as driver:
@@ -89,9 +88,7 @@ def test_helper_bridge_connects_and_pings(drv: TorBrowserDriver) -> None:
     assert bridge.connected, "extension should have completed the hello handshake by now"
 
     response = bridge.request("ping", {}, timeout=5.0)
-    assert response == {"pong": True}, (
-        f"expected the exact ping response, got {response!r}"
-    )
+    assert response == {"pong": True}, f"expected the exact ping response, got {response!r}"
 
 
 def test_helper_bridge_port_freed_on_teardown(
@@ -178,10 +175,7 @@ def test_helper_extension_captures_check_torproject_response_body(
     entries = result["entries"]
     assert entries, "expected at least one captured entry"
     matching = [
-        e
-        for e in entries
-        if e["url"] == "https://check.torproject.org/"
-        and e["method"] == "GET"
+        e for e in entries if e["url"] == "https://check.torproject.org/" and e["method"] == "GET"
     ]
     assert matching, (
         f"no captured entry for https://check.torproject.org/ GET; "
@@ -194,9 +188,9 @@ def test_helper_extension_captures_check_torproject_response_body(
         f"bodies={[type(e.get('response_body')).__name__ for e in matching]!r}"
     )
     entry = bodied[-1]
-    assert ("Congratulations" in entry["response_body"]) or (
-        "Sorry" in entry["response_body"]
-    ), f"response_body missing tor-exit marker: head={entry['response_body'][:200]!r}"
+    assert ("Congratulations" in entry["response_body"]) or ("Sorry" in entry["response_body"]), (
+        f"response_body missing tor-exit marker: head={entry['response_body'][:200]!r}"
+    )
     assert entry["source"] in ("merged", "page"), (
         f"expected source merged or page, got {entry['source']!r}"
     )
@@ -269,20 +263,14 @@ def test_helper_extension_captures_xhr_response_body(
         and "xhr-probe=" in e["url"]
         and e["method"] == "GET"
     ]
-    assert matching, (
-        f"no captured entry for the XHR target; urls={[e['url'] for e in entries]!r}"
-    )
-    bodied = [
-        e for e in matching if isinstance(e["response_body"], str) and e["response_body"]
-    ]
+    assert matching, f"no captured entry for the XHR target; urls={[e['url'] for e in entries]!r}"
+    bodied = [e for e in matching if isinstance(e["response_body"], str) and e["response_body"]]
     assert bodied, (
         "no captured XHR entry carried a non-empty response_body; "
         f"sources={[e.get('source') for e in matching]!r}"
     )
     entry = bodied[-1]
-    assert ("Congratulations" in entry["response_body"]) or (
-        "Sorry" in entry["response_body"]
-    )
+    assert ("Congratulations" in entry["response_body"]) or ("Sorry" in entry["response_body"])
     assert entry["source"] in ("merged", "page")
 
 
@@ -362,9 +350,7 @@ def test_helper_extension_routes_fetch_to_mocked_body(
     assert location_href == target, (
         f"window.location.href must equal the original URL; got {location_href!r}"
     )
-    body_text = drv.webdriver.execute_script(
-        "return document.body ? document.body.innerText : '';"
-    )
+    body_text = drv.webdriver.execute_script("return document.body ? document.body.innerText : '';")
     assert body_text == "ok", body_text
 
     removed = drv.browser_unroute(pattern="*://example.invalid/*")
@@ -470,9 +456,9 @@ def test_helper_extension_offline_mode_blocks_new_navigation(
               .catch(function (e) { cb({ok: false, error: String(e)}); });
             """
         )
-        assert (
-            isinstance(offline_probe, dict) and offline_probe.get("ok") is False
-        ), f"fetch should fail while offline, got {offline_probe!r}"
+        assert isinstance(offline_probe, dict) and offline_probe.get("ok") is False, (
+            f"fetch should fail while offline, got {offline_probe!r}"
+        )
     finally:
         drv.browser_network_state_set("online")
 

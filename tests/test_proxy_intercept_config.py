@@ -14,18 +14,12 @@ def test_intercept_port_defaults_to_9261(fake_tbb_layout: Path, policy: PathPoli
     assert config.intercept_port == 9261
 
 
-def test_intercept_port_accepts_custom_value(
-    fake_tbb_layout: Path, policy: PathPolicy
-) -> None:
-    config = DriverConfig(
-        tbb_root=fake_tbb_layout, path_policy=policy, intercept_port=18080
-    )
+def test_intercept_port_accepts_custom_value(fake_tbb_layout: Path, policy: PathPolicy) -> None:
+    config = DriverConfig(tbb_root=fake_tbb_layout, path_policy=policy, intercept_port=18080)
     assert config.intercept_port == 18080
 
 
-def test_intercept_port_rejects_out_of_range(
-    fake_tbb_layout: Path, policy: PathPolicy
-) -> None:
+def test_intercept_port_rejects_out_of_range(fake_tbb_layout: Path, policy: PathPolicy) -> None:
     with pytest.raises(DriverConfigError):
         DriverConfig(tbb_root=fake_tbb_layout, path_policy=policy, intercept_port=0)
     with pytest.raises(DriverConfigError):

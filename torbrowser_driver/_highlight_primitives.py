@@ -115,9 +115,7 @@ class _HighlightCapabilityMixin:
         return {"highlighted": True, "selector": target, "applied": applied}
 
     @capability("highlight")
-    def browser_hide_highlight(
-        self, target: str | None = None
-    ) -> dict[str, Any]:
+    def browser_hide_highlight(self, target: str | None = None) -> dict[str, Any]:
         """Restore inline styles changed by :meth:`browser_highlight`.
 
         With ``target`` set, restores that one element's prior style and

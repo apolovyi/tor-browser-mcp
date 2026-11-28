@@ -153,8 +153,7 @@ class PathPolicy:
             joined = _canonical(self.output_dir / raw)
             if not self.unrestricted and not _is_within(joined, self.output_dir):
                 raise PathNotAllowed(
-                    f"output filename {filename!s} escapes output_dir "
-                    f"{self.output_dir!s}"
+                    f"output filename {filename!s} escapes output_dir {self.output_dir!s}"
                 )
             resolved = joined
 

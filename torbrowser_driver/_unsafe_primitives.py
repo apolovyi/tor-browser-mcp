@@ -97,9 +97,7 @@ class _UnsafeCapabilityMixin:
         """
 
         if (code is None) == (filename is None):
-            raise ValueError(
-                "browser_run_python_unsafe needs exactly one of code or filename"
-            )
+            raise ValueError("browser_run_python_unsafe needs exactly one of code or filename")
 
         if filename is not None:
             path = self.config.path_policy.resolve_input(filename)
@@ -121,9 +119,7 @@ class _UnsafeCapabilityMixin:
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             exec(source, globals_dict)
-        captured, stdout_truncated = _truncate_utf8(
-            buf.getvalue(), _STDOUT_INLINE_CAP
-        )
+        captured, stdout_truncated = _truncate_utf8(buf.getvalue(), _STDOUT_INLINE_CAP)
         reflected: dict[str, str] = {}
         globals_truncated = False
         for k, v in globals_dict.items():

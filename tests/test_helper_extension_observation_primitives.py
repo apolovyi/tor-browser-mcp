@@ -138,15 +138,11 @@ def test_patterns_overlap_all_urls_versus_specific() -> None:
 
 
 def test_patterns_overlap_equal_specific() -> None:
-    assert _patterns_overlap(
-        ["https://example.com/*"], ["https://example.com/*"]
-    ) is True
+    assert _patterns_overlap(["https://example.com/*"], ["https://example.com/*"]) is True
 
 
 def test_patterns_overlap_disjoint_specific() -> None:
-    assert _patterns_overlap(
-        ["https://a.example.com/*"], ["https://b.example.com/*"]
-    ) is False
+    assert _patterns_overlap(["https://a.example.com/*"], ["https://b.example.com/*"]) is False
 
 
 # --- body decoding ----------------------------------------------------------
@@ -331,9 +327,7 @@ def test_capture_stop_limit_and_file_output(policy: PathPolicy) -> None:
             {"request_id": f"r{idx}", "status_code": 200 + idx},
         )
 
-    result = drv.browser_network_capture_stop(
-        capture_id, limit=1, filename="capture.json"
-    )
+    result = drv.browser_network_capture_stop(capture_id, limit=1, filename="capture.json")
 
     assert result["count"] == 1
     assert result["total"] == 2

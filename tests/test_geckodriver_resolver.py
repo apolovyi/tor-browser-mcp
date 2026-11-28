@@ -156,17 +156,13 @@ def test_detect_application_ini_missing_version_key(tmp_path: Path) -> None:
 def test_cache_hit_skips_network(tmp_path: Path) -> None:
     _write_app_ini(tmp_path, "140.11.0")
     cache_dir = tmp_path / "cache"
-    binary_name = (
-        "geckodriver.exe" if sys.platform == "win32" else "geckodriver"
-    )
+    binary_name = "geckodriver.exe" if sys.platform == "win32" else "geckodriver"
     seeded = cache_dir / "0.36.0" / binary_name
     seeded.parent.mkdir(parents=True)
     seeded.write_bytes(b"fake-geckodriver-binary")
 
     fake = _FakeUrlOpen(b"unused")
-    result = resolve_geckodriver(
-        tbb_root=tmp_path, cache_dir=cache_dir, opener=fake
-    )
+    result = resolve_geckodriver(tbb_root=tmp_path, cache_dir=cache_dir, opener=fake)
 
     assert result == seeded
     assert fake.calls == []
@@ -183,9 +179,7 @@ def test_cache_miss_downloads_extracts_and_caches(tmp_path: Path) -> None:
         archive_bytes = _make_tar_gz_archive(binary_name, _padded_payload())
     fake = _FakeUrlOpen(archive_bytes)
 
-    result = resolve_geckodriver(
-        tbb_root=tmp_path, cache_dir=cache_dir, opener=fake
-    )
+    result = resolve_geckodriver(tbb_root=tmp_path, cache_dir=cache_dir, opener=fake)
 
     assert result == cache_dir / "0.36.0" / binary_name
     assert result.is_file()
@@ -223,9 +217,10 @@ def test_archive_under_minimum_size_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(GeckodriverResolveError, match="suspiciously small"):
         resolve_geckodriver(tbb_root=tmp_path, cache_dir=cache_dir, opener=fake)
     # On failure the partial archive must not be left behind.
-    assert not (cache_dir / "0.36.0").glob("*.part") or list(
-        (cache_dir / "0.36.0").glob("*.part")
-    ) == []
+    assert (
+        not (cache_dir / "0.36.0").glob("*.part")
+        or list((cache_dir / "0.36.0").glob("*.part")) == []
+    )
 
 
 def test_archive_missing_binary_member_is_rejected(tmp_path: Path) -> None:
@@ -270,9 +265,12 @@ def test_resolve_geckodriver_prefers_explicit_path(
         geckodriver_path=explicit,
     )
 
-    with patch.object(resolver_mod, "resolve_geckodriver") as mocked, patch(
-        "torbrowser_driver.browser_process.shutil.which",
-        return_value=None,
+    with (
+        patch.object(resolver_mod, "resolve_geckodriver") as mocked,
+        patch(
+            "torbrowser_driver.browser_process.shutil.which",
+            return_value=None,
+        ),
     ):
         result = _resolve_geckodriver(config)
 
@@ -289,9 +287,12 @@ def test_resolve_geckodriver_prefers_path_lookup_over_resolver(
     path_hit = str(tmp_path / "on-path-geckodriver")
     config = DriverConfig(tbb_root=fake_tbb_layout, path_policy=policy)
 
-    with patch.object(resolver_mod, "resolve_geckodriver") as mocked, patch(
-        "torbrowser_driver.browser_process.shutil.which",
-        return_value=path_hit,
+    with (
+        patch.object(resolver_mod, "resolve_geckodriver") as mocked,
+        patch(
+            "torbrowser_driver.browser_process.shutil.which",
+            return_value=path_hit,
+        ),
     ):
         result = _resolve_geckodriver(config)
 
@@ -309,11 +310,12 @@ def test_resolve_geckodriver_falls_back_to_resolver(
     cached = tmp_path / "resolver-result-geckodriver"
     cached.write_bytes(b"")
 
-    with patch(
-        "torbrowser_driver._geckodriver_resolver.resolve_geckodriver",
-        return_value=cached,
-    ) as mocked, patch(
-        "torbrowser_driver.browser_process.shutil.which", return_value=None
+    with (
+        patch(
+            "torbrowser_driver._geckodriver_resolver.resolve_geckodriver",
+            return_value=cached,
+        ) as mocked,
+        patch("torbrowser_driver.browser_process.shutil.which", return_value=None),
     ):
         result = _resolve_geckodriver(config)
 
@@ -332,12 +334,14 @@ def test_resolve_geckodriver_translates_resolver_failure(
 
     config = DriverConfig(tbb_root=fake_tbb_layout, path_policy=policy)
 
-    with patch(
-        "torbrowser_driver._geckodriver_resolver.resolve_geckodriver",
-        side_effect=GeckodriverResolveError("synthetic failure"),
-    ), patch(
-        "torbrowser_driver.browser_process.shutil.which", return_value=None
-    ), pytest.raises(BrowserLaunchError, match="synthetic failure"):
+    with (
+        patch(
+            "torbrowser_driver._geckodriver_resolver.resolve_geckodriver",
+            side_effect=GeckodriverResolveError("synthetic failure"),
+        ),
+        patch("torbrowser_driver.browser_process.shutil.which", return_value=None),
+        pytest.raises(BrowserLaunchError, match="synthetic failure"),
+    ):
         _resolve_geckodriver(config)
 
 
@@ -358,17 +362,16 @@ def _place_bundled_geckodriver(tbb_root: Path, *, executable: bool) -> Path:
 
 
 @pytest.mark.skipif(os.name == "nt", reason="executable-bit check not meaningful on Windows")
-def test_bundled_geckodriver_executable_is_used(
-    fake_tbb_layout: Path, policy: Any
-) -> None:
+def test_bundled_geckodriver_executable_is_used(fake_tbb_layout: Path, policy: Any) -> None:
     from torbrowser_driver import DriverConfig
     from torbrowser_driver.browser_process import _resolve_geckodriver
 
     bundled = _place_bundled_geckodriver(fake_tbb_layout, executable=True)
     config = DriverConfig(tbb_root=fake_tbb_layout, path_policy=policy)
 
-    with patch.object(resolver_mod, "resolve_geckodriver") as mocked, patch(
-        "torbrowser_driver.browser_process.shutil.which", return_value=None
+    with (
+        patch.object(resolver_mod, "resolve_geckodriver") as mocked,
+        patch("torbrowser_driver.browser_process.shutil.which", return_value=None),
     ):
         result = _resolve_geckodriver(config)
 
@@ -388,11 +391,12 @@ def test_bundled_geckodriver_not_executable_falls_through(
     resolver_result = tmp_path / "resolver-geckodriver"
     resolver_result.write_bytes(b"")
 
-    with patch(
-        "torbrowser_driver._geckodriver_resolver.resolve_geckodriver",
-        return_value=resolver_result,
-    ) as mocked, patch(
-        "torbrowser_driver.browser_process.shutil.which", return_value=None
+    with (
+        patch(
+            "torbrowser_driver._geckodriver_resolver.resolve_geckodriver",
+            return_value=resolver_result,
+        ) as mocked,
+        patch("torbrowser_driver.browser_process.shutil.which", return_value=None),
     ):
         result = _resolve_geckodriver(config)
 
@@ -411,11 +415,12 @@ def test_bundled_geckodriver_missing_falls_through(
     resolver_result = tmp_path / "resolver-geckodriver"
     resolver_result.write_bytes(b"")
 
-    with patch(
-        "torbrowser_driver._geckodriver_resolver.resolve_geckodriver",
-        return_value=resolver_result,
-    ) as mocked, patch(
-        "torbrowser_driver.browser_process.shutil.which", return_value=None
+    with (
+        patch(
+            "torbrowser_driver._geckodriver_resolver.resolve_geckodriver",
+            return_value=resolver_result,
+        ) as mocked,
+        patch("torbrowser_driver.browser_process.shutil.which", return_value=None),
     ):
         result = _resolve_geckodriver(config)
 
@@ -439,8 +444,9 @@ def test_explicit_override_beats_bundled_geckodriver(
         geckodriver_path=explicit,
     )
 
-    with patch.object(resolver_mod, "resolve_geckodriver") as mocked, patch(
-        "torbrowser_driver.browser_process.shutil.which", return_value=None
+    with (
+        patch.object(resolver_mod, "resolve_geckodriver") as mocked,
+        patch("torbrowser_driver.browser_process.shutil.which", return_value=None),
     ):
         result = _resolve_geckodriver(config)
 
@@ -449,17 +455,16 @@ def test_explicit_override_beats_bundled_geckodriver(
 
 
 @pytest.mark.skipif(os.name == "nt", reason="executable-bit check not meaningful on Windows")
-def test_bundled_geckodriver_does_not_invoke_resolver(
-    fake_tbb_layout: Path, policy: Any
-) -> None:
+def test_bundled_geckodriver_does_not_invoke_resolver(fake_tbb_layout: Path, policy: Any) -> None:
     from torbrowser_driver import DriverConfig
     from torbrowser_driver.browser_process import _resolve_geckodriver
 
     _place_bundled_geckodriver(fake_tbb_layout, executable=True)
     config = DriverConfig(tbb_root=fake_tbb_layout, path_policy=policy)
 
-    with patch.object(resolver_mod, "resolve_geckodriver") as mocked, patch(
-        "torbrowser_driver.browser_process.shutil.which", return_value=None
+    with (
+        patch.object(resolver_mod, "resolve_geckodriver") as mocked,
+        patch("torbrowser_driver.browser_process.shutil.which", return_value=None),
     ):
         _resolve_geckodriver(config)
 

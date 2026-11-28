@@ -126,7 +126,7 @@ def test_pack_helper_xpi_overwrites_stale(tmp_path: Path) -> None:
 
 
 def test_prepare_helper_install_writes_xpi_under_session(
-    driver_and_session: tuple[_FakeDriver, Path]
+    driver_and_session: tuple[_FakeDriver, Path],
 ) -> None:
     driver, session_dir = driver_and_session
     bridge = _FakeBridge(port=15000, token="secret-token")
@@ -142,7 +142,7 @@ def test_prepare_helper_install_writes_xpi_under_session(
 
 
 def test_install_helper_invokes_chrome_context_and_records_id(
-    driver_and_session: tuple[_FakeDriver, Path]
+    driver_and_session: tuple[_FakeDriver, Path],
 ) -> None:
     driver, session_dir = driver_and_session
     driver.webdriver.execute_async_script.return_value = {
@@ -166,7 +166,7 @@ def test_install_helper_invokes_chrome_context_and_records_id(
 
 
 def test_install_helper_grants_private_browsing_permission(
-    driver_and_session: tuple[_FakeDriver, Path]
+    driver_and_session: tuple[_FakeDriver, Path],
 ) -> None:
     """Install path must grant private-browsing access before AddonManager runs.
 
@@ -190,9 +190,7 @@ def test_install_helper_grants_private_browsing_permission(
     assert install_args[2] == HELPER_EXTENSION_ID
 
 
-def test_install_helper_token_mismatch_raises(
-    driver_and_session: tuple[_FakeDriver, Path]
-) -> None:
+def test_install_helper_token_mismatch_raises(driver_and_session: tuple[_FakeDriver, Path]) -> None:
     driver, _ = driver_and_session
     bridge = _FakeBridge(connect_immediately=True, connect_but_reject=True)
     with pytest.raises(BrowserLaunchError):
@@ -203,9 +201,7 @@ def test_install_helper_token_mismatch_raises(
     assert driver.webdriver.execute_async_script.call_count >= 2
 
 
-def test_install_helper_timeout_raises(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_install_helper_timeout_raises(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     # Drop the install-time handshake deadline so the test does not sleep
     # for the full ten-second budget.
     monkeypatch.setattr(
@@ -221,7 +217,7 @@ def test_install_helper_timeout_raises(
 
 
 def test_install_helper_install_failure_closes_bridge(
-    driver_and_session: tuple[_FakeDriver, Path]
+    driver_and_session: tuple[_FakeDriver, Path],
 ) -> None:
     driver, _ = driver_and_session
     driver.webdriver.execute_async_script.return_value = {
@@ -235,7 +231,7 @@ def test_install_helper_install_failure_closes_bridge(
 
 
 def test_uninstall_helper_invokes_chrome_context_and_closes(
-    driver_and_session: tuple[_FakeDriver, Path]
+    driver_and_session: tuple[_FakeDriver, Path],
 ) -> None:
     driver, _ = driver_and_session
     bridge = _FakeBridge()
@@ -252,7 +248,7 @@ def test_uninstall_helper_invokes_chrome_context_and_closes(
 
 
 def test_uninstall_helper_swallows_close_errors(
-    driver_and_session: tuple[_FakeDriver, Path]
+    driver_and_session: tuple[_FakeDriver, Path],
 ) -> None:
     driver, _ = driver_and_session
     bridge = _FakeBridge()

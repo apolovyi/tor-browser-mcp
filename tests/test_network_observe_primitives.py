@@ -80,9 +80,7 @@ def test_network_requests_filter(drv: TorBrowserDriver) -> None:
     assert result["requests"][0]["url"] == "https://other.test/img.png"
 
 
-def test_network_requests_writes_file(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_network_requests_writes_file(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     result = drv.browser_network_requests(filename="net.json")
     written = Path(result["path"])
     assert written == (policy.output_dir / "net.json").resolve()

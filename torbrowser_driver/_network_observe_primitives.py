@@ -44,10 +44,7 @@ return nav.concat(res).filter(function (e) { return e !== null; });
 """
 
 
-_API_NOTE = (
-    "performance API only; full headers/bodies require helper-extension "
-    "or proxy-intercept"
-)
+_API_NOTE = "performance API only; full headers/bodies require helper-extension or proxy-intercept"
 
 
 class _NetworkObserveCapabilityMixin:
@@ -136,9 +133,7 @@ class _NetworkObserveCapabilityMixin:
         if not entries:
             raise IndexError("no network entries available")
         if index < -len(entries) or index >= len(entries):
-            raise IndexError(
-                f"network entry index {index} out of range (have {len(entries)})"
-            )
+            raise IndexError(f"network entry index {index} out of range (have {len(entries)})")
         entry = entries[index]
 
         if part is None:
@@ -146,16 +141,11 @@ class _NetworkObserveCapabilityMixin:
         elif part in ("headers", "body"):
             payload = {
                 "available": False,
-                "reason": (
-                    "headers/body capture requires helper-extension "
-                    "or proxy-intercept"
-                ),
+                "reason": ("headers/body capture requires helper-extension or proxy-intercept"),
                 "entry": entry,
             }
         else:
-            raise ValueError(
-                f"part must be None, 'headers', or 'body'; got {part!r}"
-            )
+            raise ValueError(f"part must be None, 'headers', or 'body'; got {part!r}")
 
         if filename is not None:
             path = self.config.path_policy.resolve_output(filename)

@@ -269,9 +269,7 @@ def test_flows_truncates_large_body() -> None:
     big = _flow_with_binary_body(b"A" * (10 * 1024 * 1024))
     mgr.recorder.response(big)
     drv = _Driver(mgr)
-    result = drv.browser_intercept_flows(
-        include_bodies=True, max_body_bytes=1024
-    )
+    result = drv.browser_intercept_flows(include_bodies=True, max_body_bytes=1024)
     entry = result["flows"][0]
     body = entry["response"]["body"]
     assert isinstance(body, str)
@@ -406,9 +404,7 @@ def test_flow_lookup_without_bodies_marks_truncation() -> None:
     flow = _flow_with_text_body("payload")
     mgr.recorder.response(flow)
     drv = _Driver(mgr)
-    entry = drv.browser_intercept_flow(
-        flow_id=flow.id, include_bodies=False
-    )
+    entry = drv.browser_intercept_flow(flow_id=flow.id, include_bodies=False)
     assert "body" not in entry["response"]
     assert entry["response"]["response_body_truncated"] is True
 

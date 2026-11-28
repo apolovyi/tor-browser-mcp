@@ -189,9 +189,7 @@ async def _drive_session(
             )
 
 
-def test_mcp_stdio_wire_path(
-    tbb_root: Path, geckodriver_path: Path | None, tmp_path: Path
-) -> None:
+def test_mcp_stdio_wire_path(tbb_root: Path, geckodriver_path: Path | None, tmp_path: Path) -> None:
     if geckodriver_path is None:
         pytest.skip("GECKODRIVER_PATH not set")
     output_dir = tmp_path / "mcp-output"

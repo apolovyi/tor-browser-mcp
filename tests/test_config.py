@@ -27,9 +27,7 @@ def test_rejects_bogus_tbb_root(tmp_path: Path, policy: PathPolicy) -> None:
         DriverConfig(tbb_root=bogus, path_policy=policy)
 
 
-def test_persistent_requires_profile_path(
-    fake_tbb_layout: Path, policy: PathPolicy
-) -> None:
+def test_persistent_requires_profile_path(fake_tbb_layout: Path, policy: PathPolicy) -> None:
     with pytest.raises(DriverConfigError):
         DriverConfig(
             tbb_root=fake_tbb_layout,
@@ -64,25 +62,17 @@ def test_extra_prefs_default_is_empty(fake_tbb_layout: Path, policy: PathPolicy)
     assert dict(config.extra_prefs) == {}
 
 
-def test_helper_bridge_port_defaults_to_none(
-    fake_tbb_layout: Path, policy: PathPolicy
-) -> None:
+def test_helper_bridge_port_defaults_to_none(fake_tbb_layout: Path, policy: PathPolicy) -> None:
     config = DriverConfig(tbb_root=fake_tbb_layout, path_policy=policy)
     assert config.helper_bridge_port is None
     assert config.helper_bridge_host == "127.0.0.1"
 
 
-def test_helper_bridge_port_rejects_out_of_range(
-    fake_tbb_layout: Path, policy: PathPolicy
-) -> None:
+def test_helper_bridge_port_rejects_out_of_range(fake_tbb_layout: Path, policy: PathPolicy) -> None:
     with pytest.raises(DriverConfigError):
-        DriverConfig(
-            tbb_root=fake_tbb_layout, path_policy=policy, helper_bridge_port=0
-        )
+        DriverConfig(tbb_root=fake_tbb_layout, path_policy=policy, helper_bridge_port=0)
     with pytest.raises(DriverConfigError):
-        DriverConfig(
-            tbb_root=fake_tbb_layout, path_policy=policy, helper_bridge_port=70000
-        )
+        DriverConfig(tbb_root=fake_tbb_layout, path_policy=policy, helper_bridge_port=70000)
 
 
 def test_helper_bridge_port_must_differ_from_tor_ports(
@@ -106,9 +96,7 @@ def test_helper_bridge_port_must_differ_from_tor_ports(
         )
 
 
-def test_helper_bridge_port_accepts_unique_value(
-    fake_tbb_layout: Path, policy: PathPolicy
-) -> None:
+def test_helper_bridge_port_accepts_unique_value(fake_tbb_layout: Path, policy: PathPolicy) -> None:
     config = DriverConfig(
         tbb_root=fake_tbb_layout,
         path_policy=policy,

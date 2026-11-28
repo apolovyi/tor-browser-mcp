@@ -250,8 +250,7 @@ def _resolve_route_mode(
     count = int(has_mock) + int(has_redirect) + int(has_headers)
     if count == 0:
         raise ValueError(
-            "browser_route requires one of: body (mock), redirect_url, or"
-            " a header-rewrite argument"
+            "browser_route requires one of: body (mock), redirect_url, or a header-rewrite argument"
         )
     if count > 1:
         raise ValueError(
@@ -491,9 +490,7 @@ def _apply_page_body(
     envelope["source"] = "merged"
 
 
-def _envelope_from_page_body(
-    page_body: dict[str, Any], max_body_bytes: int
-) -> dict[str, Any]:
+def _envelope_from_page_body(page_body: dict[str, Any], max_body_bytes: int) -> dict[str, Any]:
     """Build a synthetic envelope for a page-world request that webRequest
     never produced an entry for.
 
@@ -574,9 +571,7 @@ def _finalize_capture(state: _CaptureState) -> list[dict[str, Any]]:
             state.page_pending.remove(match)
             _apply_page_body(envelope, match, max_bytes)
 
-        synthesised = [
-            _envelope_from_page_body(pb, max_bytes) for pb in state.page_pending
-        ]
+        synthesised = [_envelope_from_page_body(pb, max_bytes) for pb in state.page_pending]
         state.page_pending.clear()
         return ordered_envelopes + synthesised
 
@@ -1034,8 +1029,7 @@ class _HelperExtensionCapabilityMixin:
             redirect_parsed = urlparse(redirect_url)
             if redirect_parsed.scheme not in ("http", "https") or not redirect_parsed.netloc:
                 raise ValueError(
-                    f"redirect_url {redirect_url!r} must be an absolute"
-                    " http(s) URL with a host"
+                    f"redirect_url {redirect_url!r} must be an absolute http(s) URL with a host"
                 )
 
         bridge = self._helper_bridge_or_raise()
@@ -1066,15 +1060,11 @@ class _HelperExtensionCapabilityMixin:
             content_type=content_type if mode == "mock" else None,
             headers=(dict(headers) if headers and mode == "mock" else None),
             redirect_url=redirect_url if mode == "redirect" else None,
-            set_request_headers=(
-                dict(set_request_headers) if set_request_headers else None
-            ),
+            set_request_headers=(dict(set_request_headers) if set_request_headers else None),
             remove_request_headers=(
                 list(remove_request_headers) if remove_request_headers else None
             ),
-            set_response_headers=(
-                dict(set_response_headers) if set_response_headers else None
-            ),
+            set_response_headers=(dict(set_response_headers) if set_response_headers else None),
             remove_response_headers=(
                 list(remove_response_headers) if remove_response_headers else None
             ),
@@ -1107,9 +1097,7 @@ class _HelperExtensionCapabilityMixin:
         """
 
         if (route_id is None) == (pattern is None):
-            raise ValueError(
-                "browser_unroute requires exactly one of route_id or pattern"
-            )
+            raise ValueError("browser_unroute requires exactly one of route_id or pattern")
         bridge = self._helper_bridge_or_raise()
         manager = getattr(self, "_proxy_manager", None)
         routes = self._routes_map()
@@ -1199,9 +1187,7 @@ class _HelperExtensionCapabilityMixin:
         """
 
         if state not in ("online", "offline"):
-            raise ValueError(
-                f"state must be 'online' or 'offline'; got {state!r}"
-            )
+            raise ValueError(f"state must be 'online' or 'offline'; got {state!r}")
         bridge = self._helper_bridge_or_raise()
         bridge.request("network_state.set", {"state": state})
         self._helper_network_state = state

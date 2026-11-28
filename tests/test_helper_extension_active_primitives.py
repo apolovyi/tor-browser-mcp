@@ -135,15 +135,11 @@ def test_resolve_route_mode_mock() -> None:
 
 
 def test_resolve_route_mode_redirect() -> None:
-    assert (
-        _resolve_route_mode(None, "https://x/", None, None, None, None) == "redirect"
-    )
+    assert _resolve_route_mode(None, "https://x/", None, None, None, None) == "redirect"
 
 
 def test_resolve_route_mode_headers_request_set() -> None:
-    assert (
-        _resolve_route_mode(None, None, {"X-A": "1"}, None, None, None) == "headers"
-    )
+    assert _resolve_route_mode(None, None, {"X-A": "1"}, None, None, None) == "headers"
 
 
 def test_resolve_route_mode_headers_request_remove() -> None:
@@ -151,9 +147,7 @@ def test_resolve_route_mode_headers_request_remove() -> None:
 
 
 def test_resolve_route_mode_headers_response_set() -> None:
-    assert (
-        _resolve_route_mode(None, None, None, None, {"X-A": "1"}, None) == "headers"
-    )
+    assert _resolve_route_mode(None, None, None, None, {"X-A": "1"}, None) == "headers"
 
 
 def test_resolve_route_mode_headers_response_remove() -> None:
@@ -389,9 +383,7 @@ def test_unroute_by_route_id_returns_one_for_mock() -> None:
 def test_unroute_by_route_id_returns_one_for_redirect() -> None:
     bridge = _FakeBridge()
     drv = _Driver(bridge=bridge, proxy_manager=_FakeProxyManager())
-    rid = drv.browser_route("*://example.com/*", redirect_url="https://e/")[
-        "route_id"
-    ]
+    rid = drv.browser_route("*://example.com/*", redirect_url="https://e/")["route_id"]
     bridge.calls.clear()
 
     result = drv.browser_unroute(route_id=rid)
@@ -433,9 +425,7 @@ def test_unroute_by_pattern_splits_modes_correctly() -> None:
     proxy = _FakeProxyManager()
     drv = _Driver(bridge=bridge, proxy_manager=proxy)
     rid_mock = drv.browser_route("*://example.com/*", body="a")["route_id"]
-    rid_redirect = drv.browser_route(
-        "*://example.com/*", redirect_url="https://r/"
-    )["route_id"]
+    rid_redirect = drv.browser_route("*://example.com/*", redirect_url="https://r/")["route_id"]
     bridge.calls.clear()
     proxy.mock_log.clear()
 
@@ -485,9 +475,7 @@ def test_route_list_empty_when_no_routes() -> None:
 
 def test_route_list_limit_and_file_output(tmp_path: Path) -> None:
     drv = _drv_with_mock_support()
-    drv.config = SimpleNamespace(
-        path_policy=PathPolicy.from_config(output_dir=tmp_path / "out")
-    )
+    drv.config = SimpleNamespace(path_policy=PathPolicy.from_config(output_dir=tmp_path / "out"))
     drv.browser_route("*://a/*", body="a", priority=1)
     drv.browser_route("*://b/*", body="b", priority=2)
 

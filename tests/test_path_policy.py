@@ -70,9 +70,7 @@ def test_resolve_input_denies_dotdot_traversal(workspace: dict[str, Path]) -> No
         policy.resolve_input(sneaky)
 
 
-@pytest.mark.skipif(
-    sys.platform.startswith("win"), reason="POSIX symlink creation"
-)
+@pytest.mark.skipif(sys.platform.startswith("win"), reason="POSIX symlink creation")
 def test_symlink_to_outside_is_denied(workspace: dict[str, Path]) -> None:
     policy = _policy(workspace)
     link = workspace["root_a"] / "escape"
@@ -81,9 +79,7 @@ def test_symlink_to_outside_is_denied(workspace: dict[str, Path]) -> None:
         policy.resolve_input(link / "secret.txt")
 
 
-@pytest.mark.skipif(
-    sys.platform.startswith("win"), reason="POSIX symlink creation"
-)
+@pytest.mark.skipif(sys.platform.startswith("win"), reason="POSIX symlink creation")
 def test_symlink_to_inside_is_allowed(workspace: dict[str, Path]) -> None:
     policy = _policy(workspace)
     link = workspace["root_a"] / "inward"
@@ -178,9 +174,7 @@ def test_from_config_mcp_roots_take_precedence_over_cwd(tmp_path: Path) -> None:
     mcp.mkdir()
     other = tmp_path / "other"
     other.mkdir()
-    policy = PathPolicy.from_config(
-        output_dir=out, mcp_roots=[mcp], cwd=other
-    )
+    policy = PathPolicy.from_config(output_dir=out, mcp_roots=[mcp], cwd=other)
     with pytest.raises(PathNotAllowed):
         policy.resolve_input(other / "x.txt")
     (mcp / "y.txt").write_text("ok")

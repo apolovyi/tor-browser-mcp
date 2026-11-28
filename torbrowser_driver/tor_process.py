@@ -165,9 +165,7 @@ def launch_tor(
         )
 
     try:
-        controller = Controller.from_port(
-            address="127.0.0.1", port=config.control_port
-        )
+        controller = Controller.from_port(address="127.0.0.1", port=config.control_port)
         controller.authenticate()
     except Exception:
         _terminate(process)
@@ -199,9 +197,7 @@ def shutdown_tor(process: Popen[bytes], controller: Controller | None) -> None:
     _terminate(process)
 
 
-def preflight_ports(
-    *, socks_port: int, control_port: int, expected_tor_exe: Path
-) -> None:
+def preflight_ports(*, socks_port: int, control_port: int, expected_tor_exe: Path) -> None:
     """Raise :class:`DriverConfigError` if either port is unavailable.
 
     When the holder of ``control_port`` answers the tor control protocol
@@ -216,9 +212,7 @@ def preflight_ports(
     if socks_holder is None and control_holder is None:
         return
 
-    orphan = _identify_orphan_tor(
-        control_port=control_port, expected_tor_exe=expected_tor_exe
-    )
+    orphan = _identify_orphan_tor(control_port=control_port, expected_tor_exe=expected_tor_exe)
     if orphan is not None:
         pid_str = f"pid {orphan.pid}" if orphan.pid is not None else "pid unknown"
         exe_str = str(orphan.exe) if orphan.exe is not None else str(expected_tor_exe)
@@ -277,9 +271,7 @@ class _OrphanInfo:
         self.exe = exe
 
 
-def _identify_orphan_tor(
-    *, control_port: int, expected_tor_exe: Path
-) -> _OrphanInfo | None:
+def _identify_orphan_tor(*, control_port: int, expected_tor_exe: Path) -> _OrphanInfo | None:
     """Return an :class:`_OrphanInfo` if the control port holder is our tor.
 
     The function first speaks the minimal subset of the tor control

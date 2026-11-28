@@ -121,6 +121,7 @@ def test_enabled_caps_filter() -> None:
 
 # Helpers -------------------------------------------------------------
 
+
 def _call_tool_handler(server):
     """Pull the registered call-tool handler off the low-level server."""
 

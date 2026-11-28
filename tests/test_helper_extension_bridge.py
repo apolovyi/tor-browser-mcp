@@ -168,9 +168,7 @@ def test_request_demux_concurrent(bridge_factory) -> None:
             method_to_id[req["method"]] = req["id"]
         # Slow first responder so the second request must overlap.
         time.sleep(0.05)
-        body = json.dumps(
-            {"id": req["id"], "result": {"method": req["method"]}}
-        )
+        body = json.dumps({"id": req["id"], "result": {"method": req["method"]}})
         conn2 = _http(bridge)
         conn2.request("POST", "/response", body=body, headers=_auth_headers(bridge.token))
         conn2.getresponse().read()

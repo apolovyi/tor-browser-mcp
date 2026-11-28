@@ -61,21 +61,15 @@ def load_tool_module(path: Path, context: ToolContext) -> list[str]:
     if not path.is_file():
         raise DriverConfigError(f"tool module {path!s} does not exist")
 
-    spec = importlib.util.spec_from_file_location(
-        f"torbrowser_mcp._tool_module_{path.stem}", path
-    )
+    spec = importlib.util.spec_from_file_location(f"torbrowser_mcp._tool_module_{path.stem}", path)
     if spec is None or spec.loader is None:
-        raise DriverConfigError(
-            f"tool module {path!s} could not be loaded (no import spec)"
-        )
+        raise DriverConfigError(f"tool module {path!s} could not be loaded (no import spec)")
 
     module = importlib.util.module_from_spec(spec)
     try:
         spec.loader.exec_module(module)
     except Exception as exc:
-        raise DriverConfigError(
-            f"tool module {path!s} failed to import: {exc}"
-        ) from exc
+        raise DriverConfigError(f"tool module {path!s} failed to import: {exc}") from exc
 
     register = getattr(module, "register", None)
     if not callable(register):

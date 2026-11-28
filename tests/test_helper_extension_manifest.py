@@ -15,16 +15,12 @@ def test_helper_extension_dir_exists() -> None:
 
 
 def test_manifest_is_mv2() -> None:
-    manifest = json.loads(
-        (HELPER_EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8")
-    )
+    manifest = json.loads((HELPER_EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["manifest_version"] == 2
 
 
 def test_manifest_lists_required_permissions() -> None:
-    manifest = json.loads(
-        (HELPER_EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8")
-    )
+    manifest = json.loads((HELPER_EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8"))
     permissions = set(manifest["permissions"])
     required = {
         "webRequest",
@@ -37,9 +33,7 @@ def test_manifest_lists_required_permissions() -> None:
 
 
 def test_manifest_background_is_persistent_page() -> None:
-    manifest = json.loads(
-        (HELPER_EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8")
-    )
+    manifest = json.loads((HELPER_EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8"))
     background = manifest["background"]
     # MV2 "scripts" is silently downgraded to event-page on Firefox 140
     # ESR (TB 15.x), which leaves the background page unloaded until an
@@ -50,15 +44,11 @@ def test_manifest_background_is_persistent_page() -> None:
 
 
 def test_manifest_has_pinned_gecko_id() -> None:
-    manifest = json.loads(
-        (HELPER_EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8")
-    )
+    manifest = json.loads((HELPER_EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8"))
     gecko = manifest["browser_specific_settings"]["gecko"]
     assert gecko["id"] == "helper@tor-browser-mcp.local"
 
 
 def test_manifest_has_no_content_scripts() -> None:
-    manifest = json.loads(
-        (HELPER_EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8")
-    )
+    manifest = json.loads((HELPER_EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8"))
     assert "content_scripts" not in manifest

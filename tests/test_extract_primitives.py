@@ -22,9 +22,7 @@ def test_extract_links_filters_substring(drv: TorBrowserDriver) -> None:
     assert result["truncated"] is False
 
 
-def test_extract_links_limit_and_file_output(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_extract_links_limit_and_file_output(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     drv.webdriver.execute_script.return_value = [
         {"href": "https://x.test/a", "text": "A", "title": None, "rel": None},
         {"href": "https://x.test/b", "text": "B", "title": None, "rel": None},
@@ -118,9 +116,7 @@ def test_extract_metadata_limit(drv: TorBrowserDriver) -> None:
     assert result["title"] == "T"
 
 
-def test_extract_metadata_filename(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_extract_metadata_filename(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     drv.webdriver.execute_script.return_value = {
         "title": "T",
         "lang": "en",

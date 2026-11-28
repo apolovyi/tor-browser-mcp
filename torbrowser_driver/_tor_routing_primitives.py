@@ -59,9 +59,7 @@ class _TorRoutingCapabilityMixin:
         return ctrl
 
     @capability("tor-routing")
-    def tor_set_exit_country(
-        self, country_code: str, strict: bool = False
-    ) -> dict[str, Any]:
+    def tor_set_exit_country(self, country_code: str, strict: bool = False) -> dict[str, Any]:
         """Pin tor's exit selection to a two-letter ISO country, narrowing
         the anonymity set so subsequent circuits exit only through relays
         in the requested country and the session becomes distinguishable
@@ -75,9 +73,7 @@ class _TorRoutingCapabilityMixin:
         """
 
         if not _COUNTRY_RE.fullmatch(country_code):
-            raise ValueError(
-                f"invalid country code {country_code!r}; expected two ASCII letters"
-            )
+            raise ValueError(f"invalid country code {country_code!r}; expected two ASCII letters")
         cc = country_code.upper()
         ctrl = self._require_controller()
         previous = {
@@ -93,9 +89,7 @@ class _TorRoutingCapabilityMixin:
         }
 
     @capability("tor-routing")
-    def tor_set_exit_nodes(
-        self, nodes: list[str], strict: bool = False
-    ) -> dict[str, Any]:
+    def tor_set_exit_nodes(self, nodes: list[str], strict: bool = False) -> dict[str, Any]:
         """Pin tor's exit selection to a specific set of relays, sharply
         narrowing the anonymity set and making the session distinguishable
         from default Tor Browser use; a small or stale fingerprint list

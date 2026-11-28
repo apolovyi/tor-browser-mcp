@@ -97,9 +97,7 @@ def _list_descendant_image_paths_windows(tbb_root: Path) -> list[Path]:
         if not process_first(snap, ctypes.byref(entry)):
             return []
         while True:
-            handle = open_process(
-                process_query_limited_information, False, entry.th32ProcessID
-            )
+            handle = open_process(process_query_limited_information, False, entry.th32ProcessID)
             if handle:
                 try:
                     buf = ctypes.create_unicode_buffer(32768)
@@ -193,9 +191,7 @@ def test_hard_kill_parent_reaps_children(
             line = proc.stdout.readline()
             if not line:
                 if proc.poll() is not None:
-                    pytest.fail(
-                        f"child exited before reporting ready: rc={proc.returncode}"
-                    )
+                    pytest.fail(f"child exited before reporting ready: rc={proc.returncode}")
                 time.sleep(0.1)
                 continue
             if line.strip() == "ready":

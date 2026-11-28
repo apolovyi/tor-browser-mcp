@@ -218,9 +218,7 @@ class _CoreCapabilityMixin:
         return drv.find_element(By.CSS_SELECTOR, selector)
 
     def _check_navigation_url_allowed(self, url: str) -> None:
-        if url.lower().startswith("file:") and not self.config.path_policy.is_file_url_allowed(
-            url
-        ):
+        if url.lower().startswith("file:") and not self.config.path_policy.is_file_url_allowed(url):
             raise PathNotAllowed(f"file:// URL not allowed: {url}")
 
     @capability("core")
@@ -294,9 +292,7 @@ class _CoreCapabilityMixin:
         return {"title": drv.title}
 
     @capability("core")
-    def browser_page_source(
-        self, filename: str | None = None
-    ) -> dict[str, Any]:
+    def browser_page_source(self, filename: str | None = None) -> dict[str, Any]:
         """Return ``driver.page_source`` inline, or write it to ``filename``.
 
         Inline mode is capped at 1 MiB; when the source exceeds that the
@@ -412,16 +408,18 @@ class _CoreCapabilityMixin:
         the elapsed wall-clock seconds.
         """
 
-        provided = [n for n, v in (
-            ("text", text),
-            ("text_gone", text_gone),
-            ("selector", selector),
-            ("time_s", time_s),
-        ) if v is not None]
-        if len(provided) != 1:
-            raise ValueError(
-                f"browser_wait_for needs exactly one mode argument; got {provided}"
+        provided = [
+            n
+            for n, v in (
+                ("text", text),
+                ("text_gone", text_gone),
+                ("selector", selector),
+                ("time_s", time_s),
             )
+            if v is not None
+        ]
+        if len(provided) != 1:
+            raise ValueError(f"browser_wait_for needs exactly one mode argument; got {provided}")
 
         drv = self._require_driver()
         start = time.monotonic()
@@ -615,9 +613,7 @@ class _CoreCapabilityMixin:
         return {"hovered": target}
 
     @capability("core")
-    def browser_select_option(
-        self, target: str, values: list[str]
-    ) -> dict[str, Any]:
+    def browser_select_option(self, target: str, values: list[str]) -> dict[str, Any]:
         """Select one or more options on a ``<select>`` element.
 
         For each entry in ``values`` the helper tries ``select_by_value``
@@ -654,9 +650,7 @@ class _CoreCapabilityMixin:
         return {"dragged": [start, end]}
 
     @capability("core")
-    def browser_scroll(
-        self, delta_x: int = 0, delta_y: int = 0
-    ) -> dict[str, Any]:
+    def browser_scroll(self, delta_x: int = 0, delta_y: int = 0) -> dict[str, Any]:
         """Scroll the page by ``(delta_x, delta_y)`` pixels and report the
         new ``window.scrollX``/``scrollY``.
         """
@@ -665,15 +659,11 @@ class _CoreCapabilityMixin:
         drv.execute_script(
             "window.scrollBy(arguments[0], arguments[1]);", int(delta_x), int(delta_y)
         )
-        position = drv.execute_script(
-            "return {x: window.scrollX, y: window.scrollY};"
-        )
+        position = drv.execute_script("return {x: window.scrollX, y: window.scrollY};")
         return {"scrollX": position["x"], "scrollY": position["y"]}
 
     @capability("core")
-    def browser_handle_dialog(
-        self, accept: bool, prompt_text: str | None = None
-    ) -> dict[str, Any]:
+    def browser_handle_dialog(self, accept: bool, prompt_text: str | None = None) -> dict[str, Any]:
         """Accept or dismiss the currently-open JavaScript dialog.
 
         Provide ``prompt_text`` to fill a ``window.prompt`` before acting.
@@ -698,9 +688,7 @@ class _CoreCapabilityMixin:
         return {"text": text, "action": action}
 
     @capability("core")
-    def browser_file_upload(
-        self, target: str, paths: list[str]
-    ) -> dict[str, Any]:
+    def browser_file_upload(self, target: str, paths: list[str]) -> dict[str, Any]:
         """Send local file paths to a ``<input type=file>`` element.
 
         Each path is validated through
@@ -710,9 +698,7 @@ class _CoreCapabilityMixin:
         """
 
         element = self._find(target)
-        resolved = [
-            str(self.config.path_policy.resolve_input(p)) for p in paths
-        ]
+        resolved = [str(self.config.path_policy.resolve_input(p)) for p in paths]
         element.send_keys("\n".join(resolved))
         return {"uploaded": resolved}
 
@@ -942,9 +928,7 @@ class _CoreCapabilityMixin:
         }
 
     @capability("core")
-    def browser_download_save(
-        self, name: str, filename: str | None = None
-    ) -> dict[str, Any]:
+    def browser_download_save(self, name: str, filename: str | None = None) -> dict[str, Any]:
         """Move/rename a downloaded file to a path under the output dir.
 
         ``name`` is looked up in :attr:`PathPolicy.output_dir`. When
@@ -1067,18 +1051,12 @@ class _CoreCapabilityMixin:
         source_path.write_bytes((drv.page_source or "").encode("utf-8"))
 
         text_path = policy.resolve_output(f"{prefix}-text.txt")
-        body_text = drv.execute_script(
-            "return document.body ? document.body.innerText : '';"
-        ) or ""
+        body_text = drv.execute_script("return document.body ? document.body.innerText : '';") or ""
         text_path.write_bytes(str(body_text).encode("utf-8"))
 
-        snapshot_tree = drv.execute_script(
-            _SNAPSHOT_JS, None, 12, False
-        )
+        snapshot_tree = drv.execute_script(_SNAPSHOT_JS, None, 12, False)
         snapshot_path = policy.resolve_output(f"{prefix}-snapshot.json")
-        snapshot_path.write_bytes(
-            json.dumps(snapshot_tree, ensure_ascii=False).encode("utf-8")
-        )
+        snapshot_path.write_bytes(json.dumps(snapshot_tree, ensure_ascii=False).encode("utf-8"))
 
         screenshot_name = f"{prefix}-screenshot.png"
         self.browser_take_screenshot(full_page=True, filename=screenshot_name)
@@ -1086,54 +1064,36 @@ class _CoreCapabilityMixin:
 
         cookies_payload = {"cookies": list(drv.get_cookies() or [])}
         cookies_path = policy.resolve_output(f"{prefix}-cookies.json")
-        cookies_path.write_bytes(
-            json.dumps(cookies_payload, ensure_ascii=False).encode("utf-8")
-        )
+        cookies_path.write_bytes(json.dumps(cookies_payload, ensure_ascii=False).encode("utf-8"))
 
-        local_keys = drv.execute_script(
-            "return Object.keys(window.localStorage);"
-        ) or []
+        local_keys = drv.execute_script("return Object.keys(window.localStorage);") or []
         local_payload = {"keys": list(local_keys), "size": len(local_keys)}
         local_path = policy.resolve_output(f"{prefix}-localstorage.json")
-        local_path.write_bytes(
-            json.dumps(local_payload, ensure_ascii=False).encode("utf-8")
-        )
+        local_path.write_bytes(json.dumps(local_payload, ensure_ascii=False).encode("utf-8"))
 
-        session_keys = drv.execute_script(
-            "return Object.keys(window.sessionStorage);"
-        ) or []
+        session_keys = drv.execute_script("return Object.keys(window.sessionStorage);") or []
         session_payload = {
             "keys": list(session_keys),
             "size": len(session_keys),
         }
         session_path = policy.resolve_output(f"{prefix}-sessionstorage.json")
-        session_path.write_bytes(
-            json.dumps(session_payload, ensure_ascii=False).encode("utf-8")
-        )
+        session_path.write_bytes(json.dumps(session_payload, ensure_ascii=False).encode("utf-8"))
 
         console = self.browser_console_messages(include_all=True)  # type: ignore[attr-defined]
         console_path = policy.resolve_output(f"{prefix}-console.json")
         if "path" in console:
-            console_for_file = {
-                k: v for k, v in console.items() if k not in ("path", "bytes")
-            }
+            console_for_file = {k: v for k, v in console.items() if k not in ("path", "bytes")}
         else:
             console_for_file = console
-        console_path.write_bytes(
-            json.dumps(console_for_file, ensure_ascii=False).encode("utf-8")
-        )
+        console_path.write_bytes(json.dumps(console_for_file, ensure_ascii=False).encode("utf-8"))
 
         network = self.browser_network_requests()  # type: ignore[attr-defined]
         network_path = policy.resolve_output(f"{prefix}-network.json")
         if "path" in network:
-            network_for_file = {
-                k: v for k, v in network.items() if k not in ("path", "bytes")
-            }
+            network_for_file = {k: v for k, v in network.items() if k not in ("path", "bytes")}
         else:
             network_for_file = network
-        network_path.write_bytes(
-            json.dumps(network_for_file, ensure_ascii=False).encode("utf-8")
-        )
+        network_path.write_bytes(json.dumps(network_for_file, ensure_ascii=False).encode("utf-8"))
 
         return {
             "prefix": prefix,

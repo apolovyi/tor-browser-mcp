@@ -51,9 +51,7 @@ def generate_session_ca(ca_dir: Path) -> tuple[Path, str]:
     try:
         ca_dir.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
-        raise ProxyInterceptError(
-            f"could not create CA directory {ca_dir!s}: {exc}"
-        ) from exc
+        raise ProxyInterceptError(f"could not create CA directory {ca_dir!s}: {exc}") from exc
 
     try:
         from mitmproxy import certs as _certs
@@ -65,16 +63,13 @@ def generate_session_ca(ca_dir: Path) -> tuple[Path, str]:
     try:
         _certs.CertStore.from_store(str(ca_dir), _CA_BASENAME, _CA_KEY_SIZE)
     except Exception as exc:
-        raise ProxyInterceptError(
-            f"mitmproxy CA generation failed in {ca_dir!s}: {exc!r}"
-        ) from exc
+        raise ProxyInterceptError(f"mitmproxy CA generation failed in {ca_dir!s}: {exc!r}") from exc
 
     ca_pem_path = ca_dir / _CA_CERT_FILENAME
     if not ca_pem_path.is_file():
         candidates = sorted(p.name for p in ca_dir.glob("*.pem"))
         raise ProxyInterceptError(
-            f"expected CA cert at {ca_pem_path!s} after generation; "
-            f"found PEM files: {candidates!r}"
+            f"expected CA cert at {ca_pem_path!s} after generation; found PEM files: {candidates!r}"
         )
 
     fingerprint = _sha256_der_fingerprint(ca_pem_path)

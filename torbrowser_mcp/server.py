@@ -136,8 +136,10 @@ def _make_user_handler(fn: Callable[..., Any]) -> Callable[..., Any]:
     """
 
     if inspect.iscoroutinefunction(fn):
+
         async def async_handler(**kwargs: Any) -> Any:
             return await fn(**kwargs)
+
         return async_handler
 
     async def sync_handler(**kwargs: Any) -> Any:
@@ -160,9 +162,7 @@ def _format_result(result: Any) -> list[TextContent]:
         blocks.append(TextContent(type="text", text=payload))
         artifact = result.get("path") if isinstance(result, dict) else None
         if isinstance(artifact, str):
-            blocks.append(
-                TextContent(type="text", text=f"Artifact written to {artifact}")
-            )
+            blocks.append(TextContent(type="text", text=f"Artifact written to {artifact}"))
     else:
         blocks.append(TextContent(type="text", text=str(result)))
     return blocks
@@ -264,8 +264,7 @@ async def run_server(config: DriverConfig, options: ServerOptions) -> None:
 
     if options.transport != "stdio":
         raise NotImplementedError(
-            f"transport {options.transport!r} is not implemented; "
-            "only 'stdio' is supported today"
+            f"transport {options.transport!r} is not implemented; only 'stdio' is supported today"
         )
 
     from .tool_module import ToolContext, load_tool_module

@@ -85,9 +85,7 @@ class ProcessGuardian:
             if pid in self._adopted:
                 return True
             if sys.platform == "win32":
-                ok = self._job_handle is not None and _assign_to_job(
-                    self._job_handle, pid
-                )
+                ok = self._job_handle is not None and _assign_to_job(self._job_handle, pid)
             else:
                 ok = self._adopt_posix(pid)
             if ok:
@@ -215,9 +213,7 @@ def _assign_to_job(job_handle: int, pid: int) -> bool:
     close_handle.argtypes = [wintypes.HANDLE]
     close_handle.restype = wintypes.BOOL
 
-    process_handle = open_process(
-        process_set_quota | process_terminate, False, pid
-    )
+    process_handle = open_process(process_set_quota | process_terminate, False, pid)
     if not process_handle:
         err = ctypes.get_last_error()
         log.warning("OpenProcess(pid=%d) failed (err=%d)", pid, err)
@@ -226,9 +222,7 @@ def _assign_to_job(job_handle: int, pid: int) -> bool:
         ok = assign(job_handle, process_handle)
         if not ok:
             err = ctypes.get_last_error()
-            log.warning(
-                "AssignProcessToJobObject(pid=%d) failed (err=%d)", pid, err
-            )
+            log.warning("AssignProcessToJobObject(pid=%d) failed (err=%d)", pid, err)
             return False
         return True
     finally:

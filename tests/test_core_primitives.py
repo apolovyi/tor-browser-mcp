@@ -94,9 +94,7 @@ def test_browser_page_source_truncates_when_huge(
     assert len(result["source"]) <= 1_048_576
 
 
-def test_browser_page_source_to_file(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_browser_page_source_to_file(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     drv.webdriver.page_source = "<p>hi</p>"
     result = drv.browser_page_source(filename="page.html")
     expected = policy.output_dir / "page.html"
@@ -122,9 +120,7 @@ def test_browser_take_screenshot_writes_default_filename(
     assert result["bytes"] == len(png_bytes)
 
 
-def test_browser_take_screenshot_with_selector(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_browser_take_screenshot_with_selector(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     element = MagicMock()
     element.screenshot_as_png = b"selected-png"
     drv.webdriver.find_element.return_value = element
@@ -158,9 +154,7 @@ def test_browser_wait_for_text_succeeds(drv: TorBrowserDriver) -> None:
 def test_browser_wait_for_text_times_out(
     drv: TorBrowserDriver, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(
-        "torbrowser_driver._core_primitives._BROWSER_WAIT_POLL_INTERVAL", 0.001
-    )
+    monkeypatch.setattr("torbrowser_driver._core_primitives._BROWSER_WAIT_POLL_INTERVAL", 0.001)
     body = MagicMock()
     body.text = "nothing matches"
     drv.webdriver.find_elements.return_value = [body]
@@ -177,9 +171,7 @@ def test_browser_type_send_keys(drv: TorBrowserDriver) -> None:
     assert result == {"typed": "hello", "submit": True}
 
 
-def test_browser_click(
-    drv: TorBrowserDriver, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_browser_click(drv: TorBrowserDriver, monkeypatch: pytest.MonkeyPatch) -> None:
     element = MagicMock()
     drv.webdriver.find_element.return_value = element
     chain = MagicMock()
@@ -204,9 +196,7 @@ def test_browser_fill_form(drv: TorBrowserDriver) -> None:
     assert result == {"filled": ["#q"], "skipped": []}
 
 
-def test_browser_press_key(
-    drv: TorBrowserDriver, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_browser_press_key(drv: TorBrowserDriver, monkeypatch: pytest.MonkeyPatch) -> None:
     chain = MagicMock()
     chain.send_keys.return_value = chain
     monkeypatch.setattr(
@@ -219,9 +209,7 @@ def test_browser_press_key(
     assert result == {"pressed": "ENTER"}
 
 
-def test_browser_hover(
-    drv: TorBrowserDriver, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_browser_hover(drv: TorBrowserDriver, monkeypatch: pytest.MonkeyPatch) -> None:
     element = MagicMock()
     drv.webdriver.find_element.return_value = element
     chain = MagicMock()
@@ -236,9 +224,7 @@ def test_browser_hover(
     assert result == {"hovered": ".tip"}
 
 
-def test_browser_select_option(
-    drv: TorBrowserDriver, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_browser_select_option(drv: TorBrowserDriver, monkeypatch: pytest.MonkeyPatch) -> None:
     element = MagicMock()
     drv.webdriver.find_element.return_value = element
     select = MagicMock()
@@ -251,9 +237,7 @@ def test_browser_select_option(
     assert result == {"selected": ["red"]}
 
 
-def test_browser_drag(
-    drv: TorBrowserDriver, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_browser_drag(drv: TorBrowserDriver, monkeypatch: pytest.MonkeyPatch) -> None:
     src, dst = MagicMock(), MagicMock()
     drv.webdriver.find_element.side_effect = [src, dst]
     chain = MagicMock()
@@ -385,9 +369,9 @@ def test_browser_tabs_new_rejects_disallowed_file_url(drv: TorBrowserDriver) -> 
 
 def test_browser_frames(drv: TorBrowserDriver) -> None:
     iframe = MagicMock()
-    iframe.get_attribute.side_effect = (
-        lambda name: {"id": "f1", "name": "main", "src": "x.html"}[name]
-    )
+    iframe.get_attribute.side_effect = lambda name: {"id": "f1", "name": "main", "src": "x.html"}[
+        name
+    ]
     drv.webdriver.find_elements.side_effect = [[iframe], []]
     result = drv.browser_frames()
     assert result == {
@@ -400,13 +384,13 @@ def test_browser_frames(drv: TorBrowserDriver) -> None:
 
 def test_browser_frames_limit(drv: TorBrowserDriver) -> None:
     first = MagicMock()
-    first.get_attribute.side_effect = (
-        lambda name: {"id": "f1", "name": "one", "src": "1.html"}[name]
-    )
+    first.get_attribute.side_effect = lambda name: {"id": "f1", "name": "one", "src": "1.html"}[
+        name
+    ]
     second = MagicMock()
-    second.get_attribute.side_effect = (
-        lambda name: {"id": "f2", "name": "two", "src": "2.html"}[name]
-    )
+    second.get_attribute.side_effect = lambda name: {"id": "f2", "name": "two", "src": "2.html"}[
+        name
+    ]
     drv.webdriver.find_elements.side_effect = [[first, second], []]
     result = drv.browser_frames(limit=1)
     assert [frame["id"] for frame in result["frames"]] == ["f1"]
@@ -417,9 +401,9 @@ def test_browser_frames_limit(drv: TorBrowserDriver) -> None:
 
 def test_browser_frames_limit_zero_keeps_total(drv: TorBrowserDriver) -> None:
     first = MagicMock()
-    first.get_attribute.side_effect = (
-        lambda name: {"id": "f1", "name": "one", "src": "1.html"}[name]
-    )
+    first.get_attribute.side_effect = lambda name: {"id": "f1", "name": "one", "src": "1.html"}[
+        name
+    ]
     drv.webdriver.find_elements.side_effect = [[first], []]
     result = drv.browser_frames(limit=0)
     assert result["frames"] == []
@@ -492,9 +476,7 @@ def test_browser_evaluate_large_inline_returns_summary(drv: TorBrowserDriver) ->
     assert "result" not in result
 
 
-def test_browser_evaluate_to_file(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_browser_evaluate_to_file(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     drv.webdriver.execute_script.return_value = {"k": 1}
     result = drv.browser_evaluate("return {k:1}", filename="eval.json")
     written = Path(result["path"])
@@ -503,9 +485,7 @@ def test_browser_evaluate_to_file(
     assert json.loads(written.read_text(encoding="utf-8")) == {"k": 1}
 
 
-def test_browser_output_list_and_read_and_delete(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_browser_output_list_and_read_and_delete(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     target = policy.output_dir / "note.txt"
     target.write_text("hello world", encoding="utf-8")
 
@@ -532,9 +512,7 @@ def test_browser_output_read_binary_falls_back_to_base64(
     assert "text" not in result
 
 
-def test_browser_downloads_list_skips_part_files(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_browser_downloads_list_skips_part_files(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     (policy.output_dir / "done.bin").write_bytes(b"x")
     (policy.output_dir / "in-progress.part").write_bytes(b"y")
     result = drv.browser_downloads_list()
@@ -545,9 +523,7 @@ def test_browser_downloads_list_skips_part_files(
     assert result["truncated"] is False
 
 
-def test_browser_downloads_list_limit(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_browser_downloads_list_limit(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     (policy.output_dir / "a.bin").write_bytes(b"a")
     (policy.output_dir / "b.bin").write_bytes(b"b")
     result = drv.browser_downloads_list(limit=1)
@@ -557,9 +533,7 @@ def test_browser_downloads_list_limit(
     assert result["truncated"] is True
 
 
-def test_browser_download_save_renames(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_browser_download_save_renames(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     source = policy.output_dir / "raw.bin"
     source.write_bytes(b"123")
     result = drv.browser_download_save("raw.bin", filename="archive/keep.bin")
@@ -583,9 +557,7 @@ def test_browser_file_upload_validates_paths(
     assert result["uploaded"] == [str(inside.resolve())]
 
 
-def test_browser_file_upload_rejects_outside_paths(
-    drv: TorBrowserDriver, tmp_path: Path
-) -> None:
+def test_browser_file_upload_rejects_outside_paths(drv: TorBrowserDriver, tmp_path: Path) -> None:
     drv.webdriver.find_element.return_value = MagicMock()
     outside = tmp_path / "elsewhere.txt"
     outside.write_text("nope")
@@ -596,16 +568,12 @@ def test_browser_file_upload_rejects_outside_paths(
 def test_browser_handle_dialog_without_alert_raises(drv: TorBrowserDriver) -> None:
     from selenium.common.exceptions import NoAlertPresentException
 
-    type(drv.webdriver.switch_to).alert = PropertyMock(
-        side_effect=NoAlertPresentException()
-    )
+    type(drv.webdriver.switch_to).alert = PropertyMock(side_effect=NoAlertPresentException())
     with pytest.raises(TorBrowserDriverError):
         drv.browser_handle_dialog(accept=True)
 
 
-def test_browser_dump_page_writes_all_artifacts(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_browser_dump_page_writes_all_artifacts(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     drv.webdriver.page_source = "<html><body>hi</body></html>"
     drv.webdriver.current_url = "https://x.test/"
     drv.webdriver.title = "X"

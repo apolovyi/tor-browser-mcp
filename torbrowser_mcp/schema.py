@@ -83,10 +83,7 @@ def _annotation_to_schema(annotation: Any) -> dict[str, Any]:
 
     if typing.is_typeddict(inner):
         hints = typing.get_type_hints(inner, include_extras=True)
-        properties = {
-            name: _annotation_to_schema(value)
-            for name, value in hints.items()
-        }
+        properties = {name: _annotation_to_schema(value) for name, value in hints.items()}
         td_result: dict[str, Any] = {
             "type": "object",
             "properties": properties,
@@ -94,8 +91,7 @@ def _annotation_to_schema(annotation: Any) -> dict[str, Any]:
         }
         raw_required: frozenset[str] = getattr(inner, "__required_keys__", frozenset())
         required = sorted(
-            name for name in raw_required
-            if get_origin(hints.get(name)) is not NotRequired
+            name for name in raw_required if get_origin(hints.get(name)) is not NotRequired
         )
         if required:
             td_result["required"] = required
@@ -192,9 +188,7 @@ def tool_input_schema(fn: Callable[..., Any]) -> dict[str, Any]:
             inspect.Parameter.VAR_POSITIONAL,
             inspect.Parameter.VAR_KEYWORD,
         ):
-            raise ValueError(
-                f"tool {fn.__qualname__} uses *args/**kwargs; not supported"
-            )
+            raise ValueError(f"tool {fn.__qualname__} uses *args/**kwargs; not supported")
 
         annotation = hints.get(name, param.annotation)
         _, is_optional = _unwrap_optional(annotation)

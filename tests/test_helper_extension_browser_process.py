@@ -23,9 +23,7 @@ def _config(fake_tbb_layout: Path, policy: PathPolicy, *, with_helper: bool) -> 
     )
 
 
-def test_helper_cap_off_omits_sideload_prefs(
-    fake_tbb_layout: Path, policy: PathPolicy
-) -> None:
+def test_helper_cap_off_omits_sideload_prefs(fake_tbb_layout: Path, policy: PathPolicy) -> None:
     prefs = _load_bearing_prefs(_config(fake_tbb_layout, policy, with_helper=False))
     for key in (
         "extensions.autoDisableScopes",
@@ -36,9 +34,7 @@ def test_helper_cap_off_omits_sideload_prefs(
         assert key not in prefs
 
 
-def test_helper_cap_on_sets_sideload_prefs(
-    fake_tbb_layout: Path, policy: PathPolicy
-) -> None:
+def test_helper_cap_on_sets_sideload_prefs(fake_tbb_layout: Path, policy: PathPolicy) -> None:
     prefs = _load_bearing_prefs(_config(fake_tbb_layout, policy, with_helper=True))
     assert prefs["extensions.autoDisableScopes"] == 0
     assert prefs["extensions.enabledScopes"] == 15

@@ -129,9 +129,7 @@ class TorBrowserDriver(
                     ) from exc
             if "proxy-intercept" in config.enabled_caps:
                 self._start_proxy_intercept(config)
-            self.webdriver, _ = launch_browser(
-                config, session_dir=self._session_dir
-            )
+            self.webdriver, _ = launch_browser(config, session_dir=self._session_dir)
             if self._helper_bridge is not None:
                 install_helper(self, config, self._helper_bridge)
         except Exception:  # pragma: no cover - teardown branch

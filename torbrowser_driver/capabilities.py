@@ -49,10 +49,7 @@ def capability(
     """
 
     if name not in KNOWN_CAPABILITIES:
-        raise DriverConfigError(
-            f"unknown capability {name!r}; known: "
-            f"{sorted(KNOWN_CAPABILITIES)}"
-        )
+        raise DriverConfigError(f"unknown capability {name!r}; known: {sorted(KNOWN_CAPABILITIES)}")
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         func._capability = name  # type: ignore[attr-defined]
@@ -63,9 +60,7 @@ def capability(
     return decorator
 
 
-def registered_methods(
-    cls: type, enabled_caps: Iterable[str]
-) -> dict[str, Callable[..., Any]]:
+def registered_methods(cls: type, enabled_caps: Iterable[str]) -> dict[str, Callable[..., Any]]:
     """Return ``{tool_name: unbound_method}`` for capability-tagged methods.
 
     Walks ``cls.__mro__`` so methods declared on mixin bases are included.

@@ -53,9 +53,7 @@ def test_tor_set_exit_country_strict_false_sends_zero(drv: TorBrowserDriver) -> 
 
 
 @pytest.mark.parametrize("country", ["USA", "12", "", "d!"])
-def test_tor_set_exit_country_rejects_bad_country(
-    drv: TorBrowserDriver, country: str
-) -> None:
+def test_tor_set_exit_country_rejects_bad_country(drv: TorBrowserDriver, country: str) -> None:
     with pytest.raises(ValueError, match="invalid country code"):
         drv.tor_set_exit_country(country)
     drv.controller.set_conf.assert_not_called()

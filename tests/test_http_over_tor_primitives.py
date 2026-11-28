@@ -95,16 +95,12 @@ class _StubManager:
 
     def request(self, method: str, url: str, **kwargs: Any) -> _StubResponse:
         if not self._responses:
-            raise AssertionError(
-                f"unexpected extra request: {method} {url}"
-            )
+            raise AssertionError(f"unexpected extra request: {method} {url}")
         self.calls.append({"method": method, "url": url, **kwargs})
         return self._responses.pop(0)
 
 
-def _patch_manager(
-    drv: TorBrowserDriver, responses: list[_StubResponse]
-) -> _StubManager:
+def _patch_manager(drv: TorBrowserDriver, responses: list[_StubResponse]) -> _StubManager:
     manager = _StubManager(responses)
     drv._build_proxy_manager = lambda: manager  # type: ignore[assignment,method-assign]
     return manager
@@ -394,9 +390,7 @@ def test_sequence_rejects_bad_entry(drv: TorBrowserDriver) -> None:
         drv.tor_http_sequence(requests=[{"url": "file:///tmp/x"}])
 
 
-def test_filename_writes_body_to_disk(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_filename_writes_body_to_disk(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     response = _StubResponse(
         status=200,
         headers=[("Content-Type", "text/plain")],

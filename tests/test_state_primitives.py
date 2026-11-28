@@ -23,9 +23,7 @@ def test_cookie_list_filters_by_domain_and_path(drv: TorBrowserDriver) -> None:
     assert result["truncated"] is False
 
 
-def test_cookie_list_limit_and_file_output(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_cookie_list_limit_and_file_output(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     drv.webdriver.get_cookies.return_value = [
         {"name": "a", "domain": "x.test", "path": "/"},
         {"name": "b", "domain": "x.test", "path": "/"},
@@ -139,9 +137,7 @@ def test_sessionstorage_roundtrip(drv: TorBrowserDriver) -> None:
     assert drv.browser_sessionstorage_clear() == {"cleared": True}
 
 
-def test_sessionstorage_list_file_output(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_sessionstorage_list_file_output(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     drv.webdriver.execute_script.return_value = ["a", "b"]
     written = drv.browser_sessionstorage_list(limit=1, filename="session.json")
     path = Path(written["path"])
@@ -152,9 +148,7 @@ def test_sessionstorage_list_file_output(
     assert payload["total"] == 2
 
 
-def test_storage_state_writes_file(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_storage_state_writes_file(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     drv.webdriver.get_cookies.return_value = [
         {"name": "c", "value": "v", "domain": "x.test", "path": "/"}
     ]
@@ -170,9 +164,7 @@ def test_storage_state_writes_file(
     assert on_disk["cookies"][0]["name"] == "c"
     assert on_disk["origins"][0]["origin"] == "https://x.test"
     assert on_disk["origins"][0]["local_storage"] == [{"name": "k1", "value": "v1"}]
-    assert on_disk["origins"][0]["session_storage"] == [
-        {"name": "k2", "value": "v2"}
-    ]
+    assert on_disk["origins"][0]["session_storage"] == [{"name": "k2", "value": "v2"}]
 
 
 def test_storage_state_inline(drv: TorBrowserDriver) -> None:

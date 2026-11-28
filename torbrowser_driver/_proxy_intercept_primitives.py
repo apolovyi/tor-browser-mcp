@@ -40,9 +40,7 @@ _DEFAULT_REPLAY_TIMEOUT = 30.0
 ProxyHttpMethod = Literal["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
 ProxyHttpVersion = Literal["HTTP/1.0", "HTTP/1.1", "HTTP/2.0"]
 
-_ALLOWED_HTTP_METHODS = frozenset(
-    {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
-)
+_ALLOWED_HTTP_METHODS = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})
 _ALLOWED_HTTP_VERSIONS = frozenset({"HTTP/1.0", "HTTP/1.1", "HTTP/2.0"})
 _REPLAY_MODIFICATION_KEYS = frozenset(
     {
@@ -89,16 +87,12 @@ def _apply_replay_modifications(flow: Any, **modifications: Any) -> None:
 
     unknown = set(modifications) - _REPLAY_MODIFICATION_KEYS
     if unknown:
-        raise ValueError(
-            f"unknown replay modification keys: {sorted(unknown)!r}"
-        )
+        raise ValueError(f"unknown replay modification keys: {sorted(unknown)!r}")
 
     body = modifications.get("body")
     body_base64 = modifications.get("body_base64")
     if body is not None and body_base64 is not None:
-        raise ValueError(
-            "body and body_base64 are mutually exclusive"
-        )
+        raise ValueError("body and body_base64 are mutually exclusive")
 
     method = modifications.get("method")
     if method is not None:
@@ -106,9 +100,7 @@ def _apply_replay_modifications(flow: Any, **modifications: Any) -> None:
             raise ValueError("method must be a non-empty string")
         normalised = method.upper()
         if normalised not in _ALLOWED_HTTP_METHODS:
-            raise ValueError(
-                f"method {method!r} is not one of {sorted(_ALLOWED_HTTP_METHODS)!r}"
-            )
+            raise ValueError(f"method {method!r} is not one of {sorted(_ALLOWED_HTTP_METHODS)!r}")
         flow.request.method = normalised
 
     url = modifications.get("url")
@@ -117,52 +109,38 @@ def _apply_replay_modifications(flow: Any, **modifications: Any) -> None:
             raise ValueError("url must be a non-empty string")
         parsed = urlparse(url)
         if parsed.scheme not in ("http", "https") or not parsed.netloc:
-            raise ValueError(
-                f"url {url!r} must be an absolute http(s) URL with a host"
-            )
+            raise ValueError(f"url {url!r} must be an absolute http(s) URL with a host")
         flow.request.url = url
 
     http_version = modifications.get("http_version")
     if http_version is not None:
-        if (
-            not isinstance(http_version, str)
-            or http_version not in _ALLOWED_HTTP_VERSIONS
-        ):
+        if not isinstance(http_version, str) or http_version not in _ALLOWED_HTTP_VERSIONS:
             raise ValueError(
-                f"http_version {http_version!r} is not one of"
-                f" {sorted(_ALLOWED_HTTP_VERSIONS)!r}"
+                f"http_version {http_version!r} is not one of {sorted(_ALLOWED_HTTP_VERSIONS)!r}"
             )
         flow.request.http_version = http_version
 
     set_headers = modifications.get("set_request_headers")
     if set_headers is not None:
         if not isinstance(set_headers, dict):
-            raise ValueError(
-                "set_request_headers must be a dict of name -> value"
-            )
+            raise ValueError("set_request_headers must be a dict of name -> value")
         for name, value in set_headers.items():
             if not isinstance(name, str) or not name:
                 raise ValueError(
-                    f"set_request_headers key must be a non-empty string;"
-                    f" got {name!r}"
+                    f"set_request_headers key must be a non-empty string; got {name!r}"
                 )
             if not isinstance(value, str):
-                raise ValueError(
-                    f"set_request_headers value for {name!r} must be a string"
-                )
+                raise ValueError(f"set_request_headers value for {name!r} must be a string")
             flow.request.headers[name] = value
 
     remove_headers = modifications.get("remove_request_headers")
     if remove_headers is not None:
         if not isinstance(remove_headers, (list, tuple)):
-            raise ValueError(
-                "remove_request_headers must be a list of header names"
-            )
+            raise ValueError("remove_request_headers must be a list of header names")
         for name in remove_headers:
             if not isinstance(name, str) or not name:
                 raise ValueError(
-                    f"remove_request_headers entry must be a non-empty"
-                    f" string; got {name!r}"
+                    f"remove_request_headers entry must be a non-empty string; got {name!r}"
                 )
             try:
                 del flow.request.headers[name]
@@ -224,8 +202,9 @@ def _safe_content(message: Any) -> bytes | None:
     return getattr(message, "raw_content", None)
 
 
-def _augment_request(entry_request: dict, raw_flow: Any, include_bodies: bool,
-                     max_body_bytes: int) -> dict:
+def _augment_request(
+    entry_request: dict, raw_flow: Any, include_bodies: bool, max_body_bytes: int
+) -> dict:
     """Return a request dict enriched with body or truncation markers."""
 
     out = dict(entry_request)
@@ -246,8 +225,9 @@ def _augment_request(entry_request: dict, raw_flow: Any, include_bodies: bool,
     return out
 
 
-def _augment_response(entry_response: dict | None, raw_flow: Any,
-                      include_bodies: bool, max_body_bytes: int) -> dict | None:
+def _augment_response(
+    entry_response: dict | None, raw_flow: Any, include_bodies: bool, max_body_bytes: int
+) -> dict | None:
     """Return a response dict enriched with body or truncation markers."""
 
     if entry_response is None:
@@ -270,8 +250,9 @@ def _augment_response(entry_response: dict | None, raw_flow: Any,
     return out
 
 
-def _materialise_entry(entry: dict, raw_flow: Any, include_bodies: bool,
-                       max_body_bytes: int) -> dict:
+def _materialise_entry(
+    entry: dict, raw_flow: Any, include_bodies: bool, max_body_bytes: int
+) -> dict:
     """Build the tool-facing dict for one buffer entry plus its raw flow."""
 
     out = dict(entry)
@@ -301,18 +282,12 @@ class _ProxyInterceptCapabilityMixin:
     def _proxy_alive_check(self) -> None:
         mgr = getattr(self, "_proxy_manager", None)
         if mgr is None:
-            raise ProxyInterceptError(
-                "proxy-intercept capability not enabled"
-            )
+            raise ProxyInterceptError("proxy-intercept capability not enabled")
         if not mgr.is_alive():
             err = mgr.last_error()
             if err is not None:
-                raise ProxyInterceptError(
-                    f"proxy-intercept substrate is down: {err!r}"
-                )
-            raise ProxyInterceptError(
-                "proxy-intercept substrate is down"
-            )
+                raise ProxyInterceptError(f"proxy-intercept substrate is down: {err!r}")
+            raise ProxyInterceptError("proxy-intercept substrate is down")
 
     @capability("proxy-intercept")
     def browser_intercept_start(self) -> dict[str, Any]:
@@ -415,9 +390,7 @@ class _ProxyInterceptCapabilityMixin:
         _validate_limit(limit)
         if not isinstance(max_body_bytes, int) or max_body_bytes < 0:
             raise ValueError("max_body_bytes must be a non-negative int")
-        if since is not None and (
-            isinstance(since, bool) or not isinstance(since, int)
-        ):
+        if since is not None and (isinstance(since, bool) or not isinstance(since, int)):
             raise ValueError("since must be an int or None")
         if host is not None and not isinstance(host, str):
             raise ValueError("host must be a string or None")
@@ -464,9 +437,7 @@ class _ProxyInterceptCapabilityMixin:
         max_seen: int | None = None
         for entry in selected:
             raw = mgr.flow_by_id(entry.get("id", ""))
-            result_entries.append(
-                _materialise_entry(entry, raw, include_bodies, max_body_bytes)
-            )
+            result_entries.append(_materialise_entry(entry, raw, include_bodies, max_body_bytes))
             es = entry.get("since")
             if isinstance(es, int) and (max_seen is None or es > max_seen):
                 max_seen = es
@@ -531,9 +502,7 @@ class _ProxyInterceptCapabilityMixin:
         for entry in mgr.flow_buffer:
             if entry.get("id") == flow_id:
                 raw = mgr.flow_by_id(flow_id)
-                payload = _materialise_entry(
-                    entry, raw, include_bodies, max_body_bytes
-                )
+                payload = _materialise_entry(entry, raw, include_bodies, max_body_bytes)
                 if filename is not None:
                     path = self.config.path_policy.resolve_output(filename)
                     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -693,10 +662,7 @@ class _ProxyInterceptCapabilityMixin:
                 "method": replay_flow.request.method,
                 "url": replay_flow.request.url,
                 "http_version": replay_flow.request.http_version,
-                "headers": [
-                    list(item)
-                    for item in replay_flow.request.headers.items(multi=True)
-                ],
+                "headers": [list(item) for item in replay_flow.request.headers.items(multi=True)],
             },
             "next_action_hint": "fetch_response_via_intercept_flow",
         }

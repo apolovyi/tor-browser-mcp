@@ -161,15 +161,11 @@ try {
 def _session_dir(driver: Any) -> Path:
     session_dir = getattr(driver, "_session_dir", None)
     if session_dir is None:
-        raise BrowserLaunchError(
-            "helper-extension install requires a driver session directory"
-        )
+        raise BrowserLaunchError("helper-extension install requires a driver session directory")
     return Path(session_dir)
 
 
-def pack_helper_xpi(
-    target: Path, *, host: str, port: int, token: str
-) -> Path:
+def pack_helper_xpi(target: Path, *, host: str, port: int, token: str) -> Path:
     """Build the session XPI at ``target`` with ``config.json`` baked in.
 
     The XPI is a deflate-zip containing the contents of
@@ -204,9 +200,7 @@ def pack_helper_xpi(
     return target
 
 
-def prepare_helper_install(
-    driver: Any, config: DriverConfig, bridge: HelperBridge
-) -> Path:
+def prepare_helper_install(driver: Any, config: DriverConfig, bridge: HelperBridge) -> Path:
     """Pack the session XPI under ``<session_dir>/helper-extension.xpi``.
 
     Called by :class:`TorBrowserDriver` before ``launch_browser`` so the
@@ -276,9 +270,7 @@ def _uninstall_via_chrome(selenium_driver: Any, addon_id: str) -> None:
                 selenium_driver.set_context("content")
 
 
-def install_helper(
-    driver: Any, config: DriverConfig, bridge: HelperBridge
-) -> None:
+def install_helper(driver: Any, config: DriverConfig, bridge: HelperBridge) -> None:
     """Install the session XPI via chrome-context AddonManager, then wait.
 
     Blocks for up to ten seconds waiting for the extension's background
@@ -301,9 +293,7 @@ def install_helper(
     selenium_driver = getattr(driver, "webdriver", None)
     if selenium_driver is None:
         bridge.close()
-        raise BrowserLaunchError(
-            "helper-extension install requires a live Selenium WebDriver"
-        )
+        raise BrowserLaunchError("helper-extension install requires a live Selenium WebDriver")
     try:
         addon_id = _install_via_chrome(selenium_driver, xpi_path)
     except BrowserLaunchError:
@@ -317,15 +307,12 @@ def install_helper(
         _uninstall_via_chrome(selenium_driver, addon_id)
         bridge.close()
         raise BrowserLaunchError(
-            f"helper extension did not connect within "
-            f"{_BRIDGE_HANDSHAKE_TIMEOUT:.0f}s"
+            f"helper extension did not connect within {_BRIDGE_HANDSHAKE_TIMEOUT:.0f}s"
         )
     if not bridge.connected:
         _uninstall_via_chrome(selenium_driver, addon_id)
         bridge.close()
-        raise BrowserLaunchError(
-            "helper extension connected but the hello handshake was rejected"
-        )
+        raise BrowserLaunchError("helper extension connected but the hello handshake was rejected")
 
     log.info(
         "helper extension bridge connected: id=%s bridge=%s:%d",
@@ -335,9 +322,7 @@ def install_helper(
     )
 
 
-def uninstall_helper(
-    driver: Any, config: DriverConfig, bridge: HelperBridge
-) -> None:
+def uninstall_helper(driver: Any, config: DriverConfig, bridge: HelperBridge) -> None:
     """Remove the temporary addon and close the bridge.
 
     Errors from either step are swallowed because this runs on the
@@ -368,9 +353,7 @@ def _register_loopback_filter(selenium_driver: Any) -> None:
         selenium_driver.set_context("chrome")
         try:
             selenium_driver.set_script_timeout(10)
-            result = selenium_driver.execute_async_script(
-                _REGISTER_LOOPBACK_FILTER_JS
-            )
+            result = selenium_driver.execute_async_script(_REGISTER_LOOPBACK_FILTER_JS)
         finally:
             with contextlib.suppress(Exception):
                 selenium_driver.set_context("content")

@@ -112,8 +112,7 @@ class _StateCapabilityMixin:
         if same_site is not None:
             if same_site not in _SAME_SITE_VALUES:
                 raise ValueError(
-                    f"same_site must be one of {sorted(_SAME_SITE_VALUES)}, "
-                    f"got {same_site!r}"
+                    f"same_site must be one of {sorted(_SAME_SITE_VALUES)}, got {same_site!r}"
                 )
             cookie["sameSite"] = same_site
         drv.add_cookie(cookie)
@@ -175,9 +174,7 @@ class _StateCapabilityMixin:
         """
 
         drv = self._require_driver()
-        value = drv.execute_script(
-            "return window.localStorage.getItem(arguments[0]);", key
-        )
+        value = drv.execute_script("return window.localStorage.getItem(arguments[0]);", key)
         payload = {"key": key, "value": value}
         if filename is not None:
             return _write_json_payload(self.config.path_policy, filename, payload)
@@ -200,9 +197,7 @@ class _StateCapabilityMixin:
         """Remove ``key`` from ``window.localStorage``."""
 
         drv = self._require_driver()
-        drv.execute_script(
-            "window.localStorage.removeItem(arguments[0]);", key
-        )
+        drv.execute_script("window.localStorage.removeItem(arguments[0]);", key)
         return {"deleted": key}
 
     @capability("state")
@@ -253,9 +248,7 @@ class _StateCapabilityMixin:
         """
 
         drv = self._require_driver()
-        value = drv.execute_script(
-            "return window.sessionStorage.getItem(arguments[0]);", key
-        )
+        value = drv.execute_script("return window.sessionStorage.getItem(arguments[0]);", key)
         payload = {"key": key, "value": value}
         if filename is not None:
             return _write_json_payload(self.config.path_policy, filename, payload)
@@ -278,9 +271,7 @@ class _StateCapabilityMixin:
         """Remove ``key`` from ``window.sessionStorage``."""
 
         drv = self._require_driver()
-        drv.execute_script(
-            "window.sessionStorage.removeItem(arguments[0]);", key
-        )
+        drv.execute_script("window.sessionStorage.removeItem(arguments[0]);", key)
         return {"deleted": key}
 
     @capability("state")
@@ -292,9 +283,7 @@ class _StateCapabilityMixin:
         return {"cleared": True}
 
     @capability("state")
-    def browser_storage_state(
-        self, filename: str | None = None
-    ) -> dict[str, Any]:
+    def browser_storage_state(self, filename: str | None = None) -> dict[str, Any]:
         """Collect cookies plus local/session storage for the current origin.
 
         The returned shape mirrors Playwright's storage-state JSON:
@@ -308,20 +297,26 @@ class _StateCapabilityMixin:
         drv = self._require_driver()
         cookies = list(drv.get_cookies() or [])
         origin = drv.execute_script("return window.location.origin;") or ""
-        local_entries = drv.execute_script(
-            "var s = window.localStorage; var out = [];"
-            "for (var i = 0; i < s.length; i++) {"
-            "  var k = s.key(i); out.push({name: k, value: s.getItem(k)});"
-            "}"
-            "return out;"
-        ) or []
-        session_entries = drv.execute_script(
-            "var s = window.sessionStorage; var out = [];"
-            "for (var i = 0; i < s.length; i++) {"
-            "  var k = s.key(i); out.push({name: k, value: s.getItem(k)});"
-            "}"
-            "return out;"
-        ) or []
+        local_entries = (
+            drv.execute_script(
+                "var s = window.localStorage; var out = [];"
+                "for (var i = 0; i < s.length; i++) {"
+                "  var k = s.key(i); out.push({name: k, value: s.getItem(k)});"
+                "}"
+                "return out;"
+            )
+            or []
+        )
+        session_entries = (
+            drv.execute_script(
+                "var s = window.sessionStorage; var out = [];"
+                "for (var i = 0; i < s.length; i++) {"
+                "  var k = s.key(i); out.push({name: k, value: s.getItem(k)});"
+                "}"
+                "return out;"
+            )
+            or []
+        )
 
         state = {
             "cookies": cookies,
@@ -355,8 +350,8 @@ class _StateCapabilityMixin:
 
         drv = self._require_driver()
         raw_path = Path(filename)
-        input_path = raw_path if raw_path.is_absolute() else (
-            self.config.path_policy.output_dir / raw_path
+        input_path = (
+            raw_path if raw_path.is_absolute() else (self.config.path_policy.output_dir / raw_path)
         )
         path = self.config.path_policy.resolve_input(input_path)
         raw = path.read_text(encoding="utf-8")

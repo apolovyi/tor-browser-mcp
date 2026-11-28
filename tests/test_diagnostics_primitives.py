@@ -61,9 +61,7 @@ def test_console_messages_limit_returns_recent_entries(drv: TorBrowserDriver) ->
     assert result["truncated"] is True
 
 
-def test_console_messages_writes_file(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_console_messages_writes_file(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     drv.webdriver.get_log.return_value = [{"level": "INFO", "message": "a"}]
     result = drv.browser_console_messages(filename="console.json")
     written = Path(result["path"])

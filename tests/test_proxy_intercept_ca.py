@@ -61,9 +61,7 @@ def test_missing_pem_after_generation_raises(monkeypatch, tmp_path: Path) -> Non
             # Do not create any files.
             return None
 
-    monkeypatch.setattr(
-        mod, "_certs", None, raising=False
-    )  # ensure attribute write space exists
+    monkeypatch.setattr(mod, "_certs", None, raising=False)  # ensure attribute write space exists
     # Patch the mitmproxy.certs symbol the helper imports lazily.
     import mitmproxy.certs as real_certs
 

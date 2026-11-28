@@ -16,9 +16,7 @@ _STRUCTURED_INLINE_CAP = 524_288
 
 
 def _validate_limit(limit: int | None) -> None:
-    if limit is not None and (
-        isinstance(limit, bool) or not isinstance(limit, int) or limit < 0
-    ):
+    if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int) or limit < 0):
         raise ValueError("limit must be a non-negative int or None")
 
 

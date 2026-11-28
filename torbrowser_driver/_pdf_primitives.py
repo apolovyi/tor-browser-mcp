@@ -35,15 +35,11 @@ _MAX_SCALE = 2.0
 
 def _validate_page_ranges(page_ranges: list[str]) -> list[str]:
     if not isinstance(page_ranges, list) or not page_ranges:
-        raise ValueError(
-            "page_ranges must be a non-empty list of strings like '1-3' or '5'"
-        )
+        raise ValueError("page_ranges must be a non-empty list of strings like '1-3' or '5'")
     validated: list[str] = []
     for entry in page_ranges:
         if not isinstance(entry, str) or not entry.strip():
-            raise ValueError(
-                f"page_ranges entries must be non-empty strings; got {entry!r}"
-            )
+            raise ValueError(f"page_ranges entries must be non-empty strings; got {entry!r}")
         validated.append(entry.strip())
     return validated
 
@@ -85,8 +81,7 @@ class _PdfCapabilityMixin:
 
         if not (_MIN_SCALE <= float(scale) <= _MAX_SCALE):
             raise ValueError(
-                f"scale {scale!r} is outside the supported range "
-                f"[{_MIN_SCALE}, {_MAX_SCALE}]"
+                f"scale {scale!r} is outside the supported range [{_MIN_SCALE}, {_MAX_SCALE}]"
             )
 
         drv = self._require_driver()

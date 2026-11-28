@@ -31,9 +31,7 @@ _BUTTONS: dict[str, int] = {
 def _resolve_button(button: str) -> int:
     key = button.lower()
     if key not in _BUTTONS:
-        raise ValueError(
-            f"unsupported button {button!r}; expected one of {sorted(_BUTTONS)}"
-        )
+        raise ValueError(f"unsupported button {button!r}; expected one of {sorted(_BUTTONS)}")
     return _BUTTONS[key]
 
 
@@ -149,9 +147,7 @@ class _VisionCapabilityMixin:
         }
 
     @capability("vision")
-    def browser_mouse_wheel(
-        self, delta_x: int, delta_y: int
-    ) -> dict[str, Any]:
+    def browser_mouse_wheel(self, delta_x: int, delta_y: int) -> dict[str, Any]:
         """Scroll the mouse wheel by ``(delta_x, delta_y)`` pixels.
 
         Positive ``delta_y`` scrolls down; positive ``delta_x`` scrolls

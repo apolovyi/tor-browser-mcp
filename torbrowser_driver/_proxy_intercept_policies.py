@@ -107,9 +107,7 @@ def install_certificate_policy(
                 f"existing policies.json at {target!s} is not valid JSON: {exc}"
             ) from exc
         if not isinstance(existing, dict):
-            raise ProxyInterceptError(
-                f"existing policies.json at {target!s} is not a JSON object"
-            )
+            raise ProxyInterceptError(f"existing policies.json at {target!s} is not a JSON object")
     else:
         marker_target.write_text("", encoding="ascii")
         if snapshot_target.exists():
@@ -190,9 +188,7 @@ def _assert_writable(dist_dir: Path) -> None:
         pass
 
 
-def _deep_merge_certificate_install(
-    existing: dict[str, Any], ca_pem_path: Path
-) -> dict[str, Any]:
+def _deep_merge_certificate_install(existing: dict[str, Any], ca_pem_path: Path) -> dict[str, Any]:
     """Return a copy of ``existing`` with our CA path merged into ``Certificates.Install``.
 
     Preserves every other top-level key and every other key under

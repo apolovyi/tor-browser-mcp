@@ -20,9 +20,7 @@ def drv(drv: TorBrowserDriver) -> TorBrowserDriver:
 def test_browser_chrome_evaluate_unsafe_switches_contexts(drv: TorBrowserDriver) -> None:
     order: list[str] = []
     drv.webdriver.set_context.side_effect = lambda c: order.append(f"set:{c}")
-    drv.webdriver.execute_script.side_effect = (
-        lambda *a, **k: order.append("exec") or "ok"
-    )
+    drv.webdriver.execute_script.side_effect = lambda *a, **k: order.append("exec") or "ok"
 
     result = drv.browser_chrome_evaluate_unsafe("return 1")
     assert result == {"result": "ok"}
@@ -78,9 +76,7 @@ def test_browser_run_python_unsafe_captures_stdout(drv: TorBrowserDriver) -> Non
 def test_browser_run_python_unsafe_truncates_large_reflection(
     drv: TorBrowserDriver,
 ) -> None:
-    result = drv.browser_run_python_unsafe(
-        code="print('x' * 300000)\nbig = 'y' * 10000"
-    )
+    result = drv.browser_run_python_unsafe(code="print('x' * 300000)\nbig = 'y' * 10000")
     assert result["stdout_truncated"] is True
     assert result["globals_truncated"] is True
     assert len(result["stdout"].encode("utf-8")) <= 262_144

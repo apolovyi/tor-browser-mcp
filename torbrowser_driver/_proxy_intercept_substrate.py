@@ -208,9 +208,7 @@ class FlowRecorder:
                 "status_code": response.status_code,
                 "reason": response.reason,
                 "http_version": response.http_version,
-                "headers": [
-                    list(item) for item in response.headers.items(multi=True)
-                ],
+                "headers": [list(item) for item in response.headers.items(multi=True)],
                 "timestamp_start": response.timestamp_start,
                 "timestamp_end": response.timestamp_end,
                 "content_length": content_length,
@@ -296,9 +294,7 @@ def _parse_pattern(pattern: str) -> _ParsedPattern | None:
     path = rest[path_start:]
     if scheme != "file" and host == "":
         return None
-    return _ParsedPattern(
-        all_urls=False, scheme=scheme, host=host, path_re=_glob_to_regex(path)
-    )
+    return _ParsedPattern(all_urls=False, scheme=scheme, host=host, path_re=_glob_to_regex(path))
 
 
 def _scheme_matches(parsed_scheme: str, url_scheme: str) -> bool:
@@ -443,9 +439,7 @@ class MockRouter:
         if entry is None:
             return
         headers: dict[str, str] = {}
-        if entry.content_type and not any(
-            k.lower() == "content-type" for k in entry.headers
-        ):
+        if entry.content_type and not any(k.lower() == "content-type" for k in entry.headers):
             headers["Content-Type"] = entry.content_type
         for name, value in entry.headers.items():
             headers[name] = value
@@ -464,9 +458,7 @@ class MockRouter:
             headers["Access-Control-Allow-Origin"] = "*"
         if not any(k.lower() == "access-control-expose-headers" for k in headers):
             headers["Access-Control-Expose-Headers"] = "*"
-        flow.response = mitm_http.Response.make(
-            entry.status, entry.body, headers
-        )
+        flow.response = mitm_http.Response.make(entry.status, entry.body, headers)
 
 
 class ProxyManager:
@@ -522,9 +514,7 @@ class ProxyManager:
     def socks_adapter_port(self) -> int:
         adapter = self._adapter
         if adapter is None:
-            raise ProxyInterceptError(
-                "socks_adapter_port read before start() succeeded"
-            )
+            raise ProxyInterceptError("socks_adapter_port read before start() succeeded")
         return adapter.actual_port
 
     @property
@@ -567,15 +557,11 @@ class ProxyManager:
         loop = self._loop
         master = self._master
         if loop is None or master is None or not self.is_alive():
-            raise ProxyInterceptError(
-                "replay_flow called while the substrate is not running"
-            )
+            raise ProxyInterceptError("replay_flow called while the substrate is not running")
 
         flow_id = getattr(flow, "id", None)
         if not isinstance(flow_id, str) or not flow_id:
-            raise ProxyInterceptError(
-                "replay_flow requires a flow with a string id"
-            )
+            raise ProxyInterceptError("replay_flow requires a flow with a string id")
 
         deadline = time.monotonic() + max(0.0, float(timeout))
         known_ids = self._recorder.raw_ids_snapshot()
@@ -589,9 +575,7 @@ class ProxyManager:
             future.result(timeout=remaining if remaining > 0 else 0.001)
         except Exception as exc:
             future.cancel()
-            raise ProxyInterceptError(
-                f"replay dispatch failed: {exc!r}"
-            ) from exc
+            raise ProxyInterceptError(f"replay dispatch failed: {exc!r}") from exc
 
         while True:
             raw = self._recorder.flow_by_id(flow_id)
@@ -601,9 +585,7 @@ class ProxyManager:
                 if response is not None or error is not None:
                     return flow_id
             if time.monotonic() >= deadline:
-                raise ProxyInterceptError(
-                    f"replay did not complete within {timeout:.1f}s"
-                )
+                raise ProxyInterceptError(f"replay did not complete within {timeout:.1f}s")
             time.sleep(0.05)
 
     def register_mock_route(
@@ -677,9 +659,7 @@ class ProxyManager:
                 raise ProxyInterceptError("ProxyManager.start() called twice")
             self._started = True
 
-        thread = threading.Thread(
-            target=self._run, name="proxy-intercept", daemon=True
-        )
+        thread = threading.Thread(target=self._run, name="proxy-intercept", daemon=True)
         self._thread = thread
         thread.start()
 
@@ -688,15 +668,11 @@ class ProxyManager:
             # Daemon never reached the "listening" point; tear it down.
             self._signal_shutdown()
             thread.join(timeout=_DEFAULT_STOP_TIMEOUT)
-            raise ProxyInterceptError(
-                f"intercept proxy did not start within {timeout:.1f}s"
-            )
+            raise ProxyInterceptError(f"intercept proxy did not start within {timeout:.1f}s")
         if self._start_error is not None:
             err = self._start_error
             thread.join(timeout=_DEFAULT_STOP_TIMEOUT)
-            raise ProxyInterceptError(
-                f"intercept proxy failed to start: {err!r}"
-            )
+            raise ProxyInterceptError(f"intercept proxy failed to start: {err!r}")
 
     def stop(self, timeout: float = _DEFAULT_STOP_TIMEOUT) -> None:
         """Stop the daemon and tear down the adapter. Idempotent.
@@ -762,9 +738,7 @@ class ProxyManager:
                 for task in pending:
                     task.cancel()
                 if pending:
-                    loop.run_until_complete(
-                        asyncio.gather(*pending, return_exceptions=True)
-                    )
+                    loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
             except Exception:
                 pass
             try:

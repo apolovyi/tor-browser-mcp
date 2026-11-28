@@ -124,9 +124,7 @@ def test_install_refuses_unwritable_dist_dir(tmp_path: Path, monkeypatch) -> Non
     import torbrowser_driver._proxy_intercept_policies as mod
 
     def _boom(_dist_dir):
-        raise ProxyInterceptError(
-            "policies.json install path not writable: " + str(_dist_dir)
-        )
+        raise ProxyInterceptError("policies.json install path not writable: " + str(_dist_dir))
 
     monkeypatch.setattr(mod, "_assert_writable", _boom)
 
@@ -172,9 +170,7 @@ def test_restore_deletes_policies_when_no_prior_file(tmp_path: Path) -> None:
     assert not (snap / "no-prior-policies.flag").exists()
 
 
-def test_restore_logs_and_marks_stale_when_snapshot_missing(
-    tmp_path: Path, caplog
-) -> None:
+def test_restore_logs_and_marks_stale_when_snapshot_missing(tmp_path: Path, caplog) -> None:
     tbb = _make_tbb(tmp_path)
     target = policies_path(tbb)
     target.write_text('{"policies": {}}', encoding="utf-8")
@@ -190,9 +186,7 @@ def test_restore_logs_and_marks_stale_when_snapshot_missing(
     assert stale.is_file()
 
 
-def test_restore_swallows_exceptions_from_inner_calls(
-    tmp_path: Path, monkeypatch, caplog
-) -> None:
+def test_restore_swallows_exceptions_from_inner_calls(tmp_path: Path, monkeypatch, caplog) -> None:
     tbb = _make_tbb(tmp_path)
     snap = tmp_path / "snap"
     snap.mkdir()

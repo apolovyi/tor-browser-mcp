@@ -183,9 +183,7 @@ def test_proxy_intercept_flows_surface_check_torproject(drv: TorBrowserDriver) -
     flows: list = []
     root_flows: list = []
     while time.monotonic() < deadline:
-        result = drv.browser_intercept_flows(
-            host="check.torproject.org", include_bodies=True
-        )
+        result = drv.browser_intercept_flows(host="check.torproject.org", include_bodies=True)
         flows = result["flows"]
         root_flows = [
             f
@@ -237,8 +235,7 @@ def test_proxy_intercept_flows_surface_check_torproject(drv: TorBrowserDriver) -
         archived = list(reader.stream())
     assert len(archived) == save_result["flow_count"]
     assert any(
-        getattr(getattr(f, "request", None), "host", "") == "check.torproject.org"
-        for f in archived
+        getattr(getattr(f, "request", None), "host", "") == "check.torproject.org" for f in archived
     )
 
     stopped = drv.browser_intercept_stop()
@@ -262,17 +259,13 @@ def test_proxy_intercept_filters_by_host_and_status(drv: TorBrowserDriver) -> No
     time.sleep(3.0)
 
     only_example = drv.browser_intercept_flows(host="example.com")
-    hosts = {
-        (f.get("request") or {}).get("host") for f in only_example["flows"]
-    }
+    hosts = {(f.get("request") or {}).get("host") for f in only_example["flows"]}
     if not hosts:
-        pytest.xfail(
-            "no example.com flows captured; Firefox may have used HTTP/3"
-        )
+        pytest.xfail("no example.com flows captured; Firefox may have used HTTP/3")
     assert hosts, f"no example.com flows captured; hosts={hosts!r}"
-    assert all(
-        isinstance(h, str) and "example.com" in h.lower() for h in hosts
-    ), f"host filter leaked non-matches: {hosts!r}"
+    assert all(isinstance(h, str) and "example.com" in h.lower() for h in hosts), (
+        f"host filter leaked non-matches: {hosts!r}"
+    )
 
     one_200 = drv.browser_intercept_flows(status_code=200, limit=1)
     assert len(one_200["flows"]) <= 1
@@ -315,9 +308,7 @@ def test_proxy_intercept_replay_with_modified_user_agent(drv: TorBrowserDriver) 
         time.sleep(0.5)
 
     if source_id is None:
-        pytest.xfail(
-            "no source flow captured for check.torproject.org; replay cannot proceed"
-        )
+        pytest.xfail("no source flow captured for check.torproject.org; replay cannot proceed")
 
     replay = drv.browser_intercept_replay(
         flow_id=source_id,
@@ -327,16 +318,12 @@ def test_proxy_intercept_replay_with_modified_user_agent(drv: TorBrowserDriver) 
     assert replay["source_flow_id"] == source_id
     assert replay["replay_flow_id"] != source_id
     assert isinstance(replay["since"], int)
-    echoed_ua = [
-        v for (n, v) in replay["request"]["headers"] if n.lower() == "user-agent"
-    ]
+    echoed_ua = [v for (n, v) in replay["request"]["headers"] if n.lower() == "user-agent"]
     assert echoed_ua == ["tor-browser-mcp-replay/1.0"], (
         f"echoed request headers did not carry the override: {echoed_ua!r}"
     )
 
-    full = drv.browser_intercept_flow(
-        flow_id=replay["replay_flow_id"], include_bodies=True
-    )
+    full = drv.browser_intercept_flow(flow_id=replay["replay_flow_id"], include_bodies=True)
     assert full["id"] == replay["replay_flow_id"]
     request_headers = full.get("request", {}).get("headers") or []
     ua_values = [v for (n, v) in request_headers if n.lower() == "user-agent"]
@@ -344,9 +331,7 @@ def test_proxy_intercept_replay_with_modified_user_agent(drv: TorBrowserDriver) 
         f"replay flow did not carry the User-Agent override: {ua_values!r}"
     )
     response = full.get("response")
-    assert isinstance(response, dict), (
-        f"replay produced no response: full={full!r}"
-    )
+    assert isinstance(response, dict), f"replay produced no response: full={full!r}"
     assert response.get("status_code") == 200, (
         f"replay response was not 200: {response.get('status_code')!r}"
     )
@@ -367,9 +352,7 @@ def test_proxy_intercept_restores_policies_on_close(
 
     target = policies_path(tbb_root)
     if target.is_file():
-        pytest.skip(
-            f"{target} exists before test; refusing to mutate developer state"
-        )
+        pytest.skip(f"{target} exists before test; refusing to mutate developer state")
 
     config = _build_config(tbb_root, geckodriver_path, tmp_path / "s1")
     with TorBrowserDriver(config) as driver:

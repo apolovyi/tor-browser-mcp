@@ -13,9 +13,7 @@ _PDF_BYTES = b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\nfake-content"
 _PDF_B64 = base64.b64encode(_PDF_BYTES).decode("ascii")
 
 
-def test_browser_pdf_save_writes_decoded_bytes(
-    drv: TorBrowserDriver, policy: PathPolicy
-) -> None:
+def test_browser_pdf_save_writes_decoded_bytes(drv: TorBrowserDriver, policy: PathPolicy) -> None:
     drv.webdriver.print_page.return_value = _PDF_B64
 
     result = drv.browser_pdf_save(filename="doc.pdf")
@@ -44,9 +42,7 @@ def test_browser_pdf_save_default_filename_is_timestamped(
     assert len(stem) >= 10
 
 
-def test_browser_pdf_save_landscape_sets_orientation(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_pdf_save_landscape_sets_orientation(monkeypatch, drv: TorBrowserDriver) -> None:
     import torbrowser_driver._pdf_primitives as pdf_mod
 
     seen: dict[str, object] = {}
@@ -70,9 +66,7 @@ def test_browser_pdf_save_landscape_sets_orientation(
     assert seen["orientation"] == "landscape"
 
 
-def test_browser_pdf_save_print_background_and_scale(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_pdf_save_print_background_and_scale(monkeypatch, drv: TorBrowserDriver) -> None:
     import torbrowser_driver._pdf_primitives as pdf_mod
 
     captured: dict[str, object] = {}
@@ -90,9 +84,7 @@ def test_browser_pdf_save_print_background_and_scale(
     assert captured["scale"] == pytest.approx(0.75)
 
 
-def test_browser_pdf_save_page_ranges_pass_through(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_pdf_save_page_ranges_pass_through(monkeypatch, drv: TorBrowserDriver) -> None:
     import torbrowser_driver._pdf_primitives as pdf_mod
 
     captured: dict[str, object] = {}

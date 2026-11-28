@@ -132,12 +132,8 @@ class _DiagnosticsCapabilityMixin:
             wanted = level.upper()
             allowed_levels = {"INFO", "WARNING", "SEVERE"}
             if wanted not in allowed_levels:
-                raise ValueError(
-                    f"level must be one of {sorted(allowed_levels)}, got {level!r}"
-                )
-            messages = [
-                m for m in messages if str(m.get("level", "")).upper() == wanted
-            ]
+                raise ValueError(f"level must be one of {sorted(allowed_levels)}, got {level!r}")
+            messages = [m for m in messages if str(m.get("level", "")).upper() == wanted]
         total = len(messages)
         if limit is not None:
             messages = messages[-limit:] if limit else []
@@ -180,20 +176,14 @@ class _DiagnosticsCapabilityMixin:
         return {
             "tbb_root": str(config.tbb_root),
             "geckodriver_path": (
-                str(config.geckodriver_path)
-                if config.geckodriver_path is not None
-                else None
+                str(config.geckodriver_path) if config.geckodriver_path is not None else None
             ),
             "profile_mode": config.profile_mode,
-            "profile_path": (
-                str(config.profile_path) if config.profile_path is not None else None
-            ),
+            "profile_path": (str(config.profile_path) if config.profile_path is not None else None),
             "headless": bool(config.headless),
             "socks_port": int(config.socks_port),
             "control_port": int(config.control_port),
-            "tor_data_dir": (
-                str(config.tor_data_dir) if config.tor_data_dir is not None else None
-            ),
+            "tor_data_dir": (str(config.tor_data_dir) if config.tor_data_dir is not None else None),
             "enabled_caps": sorted(config.enabled_caps),
             "include_legacy_tor_prefs": bool(config.include_legacy_tor_prefs),
             "output_dir": str(policy.output_dir),

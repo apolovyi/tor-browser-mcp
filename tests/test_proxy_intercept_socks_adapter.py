@@ -285,12 +285,9 @@ def test_valid_connect_dials_socks_with_rdns() -> None:
                 )
                 await adapter.serve()
                 try:
-                    reader, writer = await asyncio.open_connection(
-                        "127.0.0.1", adapter.actual_port
-                    )
+                    reader, writer = await asyncio.open_connection("127.0.0.1", adapter.actual_port)
                     writer.write(
-                        b"CONNECT example.com:443 HTTP/1.1\r\n"
-                        b"Host: example.com:443\r\n\r\n"
+                        b"CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\n\r\n"
                     )
                     await writer.drain()
                     line = await asyncio.wait_for(reader.readline(), timeout=2.0)
@@ -350,8 +347,7 @@ def test_socks_failure_surfaces_as_502() -> None:
                 return await _http_request(
                     "127.0.0.1",
                     adapter.actual_port,
-                    b"CONNECT example.com:443 HTTP/1.1\r\n"
-                    b"Host: example.com\r\n\r\n",
+                    b"CONNECT example.com:443 HTTP/1.1\r\nHost: example.com\r\n\r\n",
                 )
             finally:
                 await adapter.close()
@@ -372,9 +368,7 @@ def test_bidirectional_splice() -> None:
     received: list[bytes] = []
 
     async def go():
-        async def echo(
-            reader: asyncio.StreamReader, writer: asyncio.StreamWriter
-        ) -> None:
+        async def echo(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
             data = await reader.read(64)
             received.append(data)
             writer.write(b"echo:" + data)
@@ -400,9 +394,7 @@ def test_bidirectional_splice() -> None:
                 )
                 await adapter.serve()
                 try:
-                    reader, writer = await asyncio.open_connection(
-                        "127.0.0.1", adapter.actual_port
-                    )
+                    reader, writer = await asyncio.open_connection("127.0.0.1", adapter.actual_port)
                     writer.write(b"CONNECT example.com:443 HTTP/1.1\r\n\r\n")
                     await writer.drain()
                     line = await asyncio.wait_for(reader.readline(), timeout=2.0)

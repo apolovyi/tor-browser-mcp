@@ -35,8 +35,13 @@ _mitm_tflow = pytest.importorskip("mitmproxy.test.tflow")
 # ---------------------------------------------------------------------------
 
 
-def _flow(method: str = "GET", url: str = "https://example.com/path", *,
-          resp: bool = True, body: bytes | None = None):
+def _flow(
+    method: str = "GET",
+    url: str = "https://example.com/path",
+    *,
+    resp: bool = True,
+    body: bytes | None = None,
+):
     from mitmproxy.test import tflow
 
     flow = tflow.tflow(resp=resp)
@@ -98,18 +103,14 @@ def test_apply_http_version_invalid_raises() -> None:
 def test_apply_set_request_headers_case_insensitive_replace() -> None:
     flow = _flow()
     flow.request.headers["User-Agent"] = "Mozilla/5.0"
-    _apply_replay_modifications(
-        flow, set_request_headers={"user-agent": "replay/1.0"}
-    )
+    _apply_replay_modifications(flow, set_request_headers={"user-agent": "replay/1.0"})
     values = flow.request.headers.get_all("User-Agent")
     assert values == ["replay/1.0"]
 
 
 def test_apply_set_request_headers_adds_new_header() -> None:
     flow = _flow()
-    _apply_replay_modifications(
-        flow, set_request_headers={"X-Replay": "yes"}
-    )
+    _apply_replay_modifications(flow, set_request_headers={"X-Replay": "yes"})
     assert flow.request.headers["X-Replay"] == "yes"
 
 
@@ -143,9 +144,7 @@ def test_apply_body_base64_decoded() -> None:
 def test_apply_body_and_body_base64_simultaneously_raises() -> None:
     flow = _flow()
     with pytest.raises(ValueError):
-        _apply_replay_modifications(
-            flow, body="x", body_base64=base64.b64encode(b"y").decode()
-        )
+        _apply_replay_modifications(flow, body="x", body_base64=base64.b64encode(b"y").decode())
 
 
 def test_apply_body_base64_invalid_raises() -> None:
@@ -164,18 +163,14 @@ def test_apply_unknown_kwarg_raises() -> None:
 def test_apply_cookie_header_preserved_when_not_overridden() -> None:
     flow = _flow()
     flow.request.headers["Cookie"] = "session=abc"
-    _apply_replay_modifications(
-        flow, set_request_headers={"User-Agent": "ua/1"}
-    )
+    _apply_replay_modifications(flow, set_request_headers={"User-Agent": "ua/1"})
     assert flow.request.headers["Cookie"] == "session=abc"
 
 
 def test_apply_cookie_header_overridden_when_set() -> None:
     flow = _flow()
     flow.request.headers["Cookie"] = "session=abc"
-    _apply_replay_modifications(
-        flow, set_request_headers={"cookie": "session=new"}
-    )
+    _apply_replay_modifications(flow, set_request_headers={"cookie": "session=new"})
     assert flow.request.headers.get_all("Cookie") == ["session=new"]
 
 
@@ -183,7 +178,8 @@ def test_apply_set_request_headers_rejects_non_dict() -> None:
     flow = _flow()
     with pytest.raises(ValueError):
         _apply_replay_modifications(
-            flow, set_request_headers=[("X", "1")]  # type: ignore[arg-type]
+            flow,
+            set_request_headers=[("X", "1")],  # type: ignore[arg-type]
         )
 
 
@@ -214,9 +210,7 @@ class _StubManager(_StubProxyManager):
         listen_port: int = 9261,
         max_flows: int = 1000,
     ) -> None:
-        super().__init__(
-            alive=alive, listen_port=listen_port, max_flows=max_flows
-        )
+        super().__init__(alive=alive, listen_port=listen_port, max_flows=max_flows)
         self.replay_calls: list[Any] = []
         self._replay_return_id: str | None = None
         self._replay_raises: Exception | None = None
@@ -262,8 +256,7 @@ def test_replay_happy_path_returns_shape() -> None:
     assert req["method"] == source.request.method
     assert req["url"] == source.request.url
     assert req["http_version"] == source.request.http_version
-    assert any(h[0].lower() == "user-agent" and h[1] == "replay/1.0"
-               for h in req["headers"])
+    assert any(h[0].lower() == "user-agent" and h[1] == "replay/1.0" for h in req["headers"])
 
 
 def test_replay_calls_manager_replay_with_copy() -> None:
@@ -384,8 +377,7 @@ def _build_running_loop_thread() -> tuple[asyncio.AbstractEventLoop, threading.T
     return loop, thread
 
 
-def _stop_loop_thread(loop: asyncio.AbstractEventLoop,
-                      thread: threading.Thread) -> None:
+def _stop_loop_thread(loop: asyncio.AbstractEventLoop, thread: threading.Thread) -> None:
     loop.call_soon_threadsafe(loop.stop)
     thread.join(timeout=2.0)
     try:

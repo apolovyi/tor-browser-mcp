@@ -25,6 +25,7 @@ def _make_action_chain_mock(monkeypatch, recorder: list[tuple[str, tuple, dict]]
         def _impl(*args, **kwargs):
             recorder.append((name, args, kwargs))
             return chain
+
         return _impl
 
     for method in (
@@ -42,9 +43,7 @@ def _make_action_chain_mock(monkeypatch, recorder: list[tuple[str, tuple, dict]]
     return factory, chain
 
 
-def test_browser_mouse_move_xy_calls_move_to_location(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_mouse_move_xy_calls_move_to_location(monkeypatch, drv: TorBrowserDriver) -> None:
     rec: list[tuple[str, tuple, dict]] = []
     _make_action_chain_mock(monkeypatch, rec)
 
@@ -54,9 +53,7 @@ def test_browser_mouse_move_xy_calls_move_to_location(
     assert any(name == "perform" for name, _, _ in rec)
 
 
-def test_browser_mouse_click_xy_single_left(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_mouse_click_xy_single_left(monkeypatch, drv: TorBrowserDriver) -> None:
     rec: list[tuple[str, tuple, dict]] = []
     _make_action_chain_mock(monkeypatch, rec)
 
@@ -84,9 +81,7 @@ def test_browser_mouse_click_xy_double_uses_two_down_up_pairs(
     assert names.count("pointer_up") == 2
 
 
-def test_browser_mouse_click_xy_triple_with_delay(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_mouse_click_xy_triple_with_delay(monkeypatch, drv: TorBrowserDriver) -> None:
     rec: list[tuple[str, tuple, dict]] = []
     _make_action_chain_mock(monkeypatch, rec)
 
@@ -97,9 +92,7 @@ def test_browser_mouse_click_xy_triple_with_delay(
     assert names.count("pause") == 2
 
 
-def test_browser_mouse_click_xy_right_button(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_mouse_click_xy_right_button(monkeypatch, drv: TorBrowserDriver) -> None:
     rec: list[tuple[str, tuple, dict]] = []
     _make_action_chain_mock(monkeypatch, rec)
 
@@ -108,9 +101,7 @@ def test_browser_mouse_click_xy_right_button(
     assert down_call[1] == (MouseButton.RIGHT,)
 
 
-def test_browser_mouse_click_xy_middle_button(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_mouse_click_xy_middle_button(monkeypatch, drv: TorBrowserDriver) -> None:
     rec: list[tuple[str, tuple, dict]] = []
     _make_action_chain_mock(monkeypatch, rec)
 
@@ -119,17 +110,13 @@ def test_browser_mouse_click_xy_middle_button(
     assert down_call[1] == (MouseButton.MIDDLE,)
 
 
-def test_browser_mouse_click_xy_rejects_invalid_button(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_mouse_click_xy_rejects_invalid_button(monkeypatch, drv: TorBrowserDriver) -> None:
     _make_action_chain_mock(monkeypatch, [])
     with pytest.raises(ValueError, match="unsupported button"):
         drv.browser_mouse_click_xy(0, 0, button="thumb")
 
 
-def test_browser_mouse_down_holds_button(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_mouse_down_holds_button(monkeypatch, drv: TorBrowserDriver) -> None:
     rec: list[tuple[str, tuple, dict]] = []
     _make_action_chain_mock(monkeypatch, rec)
 
@@ -140,9 +127,7 @@ def test_browser_mouse_down_holds_button(
     assert "pointer_up" not in names
 
 
-def test_browser_mouse_up_releases_button(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_mouse_up_releases_button(monkeypatch, drv: TorBrowserDriver) -> None:
     rec: list[tuple[str, tuple, dict]] = []
     _make_action_chain_mock(monkeypatch, rec)
 
@@ -153,9 +138,7 @@ def test_browser_mouse_up_releases_button(
     assert "pointer_down" not in names
 
 
-def test_browser_mouse_drag_xy_sequence(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_mouse_drag_xy_sequence(monkeypatch, drv: TorBrowserDriver) -> None:
     rec: list[tuple[str, tuple, dict]] = []
     _make_action_chain_mock(monkeypatch, rec)
 
@@ -180,9 +163,7 @@ def test_browser_mouse_drag_xy_sequence(
     assert moves[1][1] == (30, 40)
 
 
-def test_browser_mouse_wheel_calls_scroll_by_amount(
-    monkeypatch, drv: TorBrowserDriver
-) -> None:
+def test_browser_mouse_wheel_calls_scroll_by_amount(monkeypatch, drv: TorBrowserDriver) -> None:
     rec: list[tuple[str, tuple, dict]] = []
     _make_action_chain_mock(monkeypatch, rec)
     drv.webdriver.get_window_size.return_value = {"width": 800, "height": 600}
@@ -207,9 +188,7 @@ def test_browser_mouse_wheel_moves_pointer_before_scrolling(
     names = [name for name, _, _ in rec]
     move_idx = names.index("move_to_location")
     scroll_idx = names.index("scroll_by_amount")
-    assert move_idx < scroll_idx, (
-        f"expected pointer move before scroll, got order {names!r}"
-    )
+    assert move_idx < scroll_idx, f"expected pointer move before scroll, got order {names!r}"
     move_call = next(call for call in rec if call[0] == "move_to_location")
     assert move_call[1] == (400, 300)
 

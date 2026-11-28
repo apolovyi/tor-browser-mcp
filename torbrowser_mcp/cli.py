@@ -76,10 +76,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         metavar="PATH",
-        help=(
-            "Additional filesystem root that tools may read from. May be "
-            "passed multiple times."
-        ),
+        help=("Additional filesystem root that tools may read from. May be passed multiple times."),
     )
     parser.add_argument(
         "--allow-unrestricted-file-access",
@@ -205,9 +202,7 @@ def config_from_args(
     if tbb_root is None:
         env_root = os.environ.get("TBB_ROOT")
         if not env_root:
-            parser.error(
-                "--tbb-root is required (or set the TBB_ROOT environment variable)."
-            )
+            parser.error("--tbb-root is required (or set the TBB_ROOT environment variable).")
         tbb_root = Path(env_root)
     tbb_root = tbb_root.expanduser().resolve(strict=False)
     if not tbb_root.is_dir():
@@ -235,9 +230,7 @@ def config_from_args(
     )
 
     profile_path = (
-        ns.profile_path.expanduser().resolve(strict=False)
-        if ns.profile_path is not None
-        else None
+        ns.profile_path.expanduser().resolve(strict=False) if ns.profile_path is not None else None
     )
     geckodriver_path = (
         ns.geckodriver_path.expanduser().resolve(strict=False)
